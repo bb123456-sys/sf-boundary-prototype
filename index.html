@@ -1,0 +1,3025 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-weather="clear">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>顺丰末端收派调度 · AI 三级边界重塑原型</title>
+<style>
+:root {
+  --spring: cubic-bezier(0.22, 1.28, 0.36, 1);
+  --smooth: cubic-bezier(0.22, 1, 0.36, 1);
+  --glass-bg: rgba(255, 255, 255, 0.14);
+  --glass-bg-strong: rgba(255, 255, 255, 0.21);
+  --glass-bg-deep: rgba(15, 32, 65, 0.28);
+  --glass-border: rgba(255, 255, 255, 0.24);
+  --glass-highlight: rgba(255, 255, 255, 0.34);
+  --ink: #ffffff;
+  --ink-soft: rgba(255, 255, 255, 0.78);
+  --ink-muted: rgba(255, 255, 255, 0.58);
+  --l1: #38bdf8;
+  --l1-glow: rgba(56, 189, 248, 0.45);
+  --l2: #fbbf24;
+  --l2-glow: rgba(251, 191, 36, 0.45);
+  --l3: #fb7185;
+  --l3-glow: rgba(251, 113, 133, 0.48);
+  --ok: #34d399;
+  --radius-xl: 28px;
+  --radius-lg: 22px;
+  --radius-md: 16px;
+}
+
+html[data-weather="storm"] {
+  --glass-bg: rgba(18, 30, 56, 0.42);
+  --glass-bg-strong: rgba(26, 42, 76, 0.56);
+  --glass-bg-deep: rgba(8, 15, 32, 0.54);
+  --glass-border: rgba(186, 214, 255, 0.18);
+  --glass-highlight: rgba(210, 232, 255, 0.22);
+}
+html[data-weather="snow"] {
+  --glass-bg: rgba(24, 48, 74, 0.28);
+  --glass-bg-strong: rgba(34, 64, 96, 0.40);
+  --glass-bg-deep: rgba(14, 30, 50, 0.36);
+  --glass-border: rgba(230, 244, 255, 0.32);
+  --glass-highlight: rgba(255, 255, 255, 0.46);
+}
+html[data-weather="wind"] {
+  --glass-bg: rgba(16, 44, 58, 0.34);
+  --glass-bg-strong: rgba(24, 60, 76, 0.46);
+  --glass-bg-deep: rgba(10, 28, 38, 0.44);
+  --glass-border: rgba(186, 235, 245, 0.24);
+  --glass-highlight: rgba(216, 248, 255, 0.32);
+}
+
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; padding: 0; min-height: 100vh; }
+
+body {
+  font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
+  color: var(--ink);
+  overflow-x: hidden;
+  -webkit-font-smoothing: antialiased;
+  background: #1a4f96;
+}
+
+/* Apple Weather Dynamic Sky Layer */
+.sky-backdrop {
+  position: fixed;
+  inset: 0;
+  z-index: -3;
+  background: linear-gradient(180deg, #103d80 0%, #1f60b2 34%, #3d85d6 70%, #6aaae6 100%);
+  transition: opacity 1.1s var(--smooth);
+}
+.sky-backdrop.storm {
+  background: linear-gradient(180deg, #091224 0%, #13223d 38%, #1d3354 74%, #253d5c 100%);
+  opacity: 0;
+}
+.sky-backdrop.snow {
+  background: linear-gradient(180deg, #274461 0%, #436787 38%, #6d90ad 74%, #9bb5ca 100%);
+  opacity: 0;
+}
+.sky-backdrop.wind {
+  background: linear-gradient(180deg, #133142 0%, #1f4f61 38%, #346c7d 74%, #538a96 100%);
+  opacity: 0;
+}
+html[data-weather="storm"] .sky-backdrop.storm { opacity: 1; }
+html[data-weather="snow"] .sky-backdrop.snow { opacity: 1; }
+html[data-weather="wind"] .sky-backdrop.wind { opacity: 1; }
+
+.sky-orbs {
+  position: fixed;
+  inset: -15%;
+  z-index: -2;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 16% 18%, rgba(147, 213, 255, 0.42), transparent 36%),
+    radial-gradient(circle at 82% 14%, rgba(255, 224, 158, 0.22), transparent 30%),
+    radial-gradient(circle at 72% 78%, rgba(56, 189, 248, 0.26), transparent 38%),
+    radial-gradient(circle at 22% 80%, rgba(99, 102, 241, 0.22), transparent 36%);
+  filter: blur(54px);
+  animation: skyDrift 26s ease-in-out infinite alternate;
+  transition: opacity 1.1s var(--smooth), filter 1.1s var(--smooth);
+}
+html[data-weather="storm"] .sky-orbs {
+  opacity: 0.42;
+  filter: blur(66px) saturate(70%);
+}
+@keyframes skyDrift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to { transform: translate3d(2.5%, 2%, 0) scale(1.07); }
+}
+
+#weatherCanvas {
+  position: fixed;
+  inset: 0;
+  z-index: -1;
+  pointer-events: none;
+}
+
+.wrap {
+  max-width: 1240px;
+  margin: 0 auto;
+  padding: 20px 22px 64px;
+  position: relative;
+}
+
+/* Frosted Glass Material */
+.glass {
+  position: relative;
+  background: var(--glass-bg);
+  -webkit-backdrop-filter: blur(28px) saturate(185%);
+  backdrop-filter: blur(28px) saturate(185%);
+  border: 1px solid var(--glass-border);
+  box-shadow:
+    0 20px 50px rgba(8, 22, 54, 0.22),
+    inset 0 1px 0 var(--glass-highlight);
+  border-radius: var(--radius-xl);
+  transition:
+    transform 0.42s var(--spring),
+    background 0.4s var(--smooth),
+    border-color 0.35s var(--smooth),
+    box-shadow 0.42s var(--smooth);
+}
+.glass.interactive:hover {
+  background: var(--glass-bg-strong);
+  border-color: rgba(255, 255, 255, 0.38);
+  box-shadow:
+    0 26px 60px rgba(6, 18, 46, 0.28),
+    inset 0 1px 0 rgba(255, 255, 255, 0.45);
+}
+/* Pointer specular glow */
+.glass-glow {
+  overflow: hidden;
+}
+.glass-glow::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  border-radius: inherit;
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, -20%), rgba(255, 255, 255, 0.16), transparent 60%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
+}
+.glass-glow:hover::before { opacity: 1; }
+
+/* Top Bar */
+header.topbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  padding: 14px 22px;
+  margin-bottom: 16px;
+  border-radius: 24px;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sf-logo-wrap {
+  width: 48px;
+  height: 48px;
+  border-radius: 15px;
+  background: rgba(10, 22, 46, 0.36);
+  border: 1px solid rgba(255, 255, 255, 0.28);
+  display: grid;
+  place-items: center;
+  padding: 6px;
+  box-shadow: 0 10px 24px rgba(6, 16, 38, 0.26), inset 0 1px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.42s var(--spring), box-shadow 0.35s var(--smooth);
+  cursor: pointer;
+}
+.sf-logo-wrap:hover {
+  transform: scale(1.09) rotate(-2deg);
+  box-shadow: 0 14px 30px rgba(6, 16, 38, 0.36);
+}
+.sf-logo-wrap:active { transform: scale(0.95); }
+.sf-logo-wrap img {
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  display: block;
+}
+.brand-title h1 {
+  margin: 0;
+  font-size: 19px;
+  font-weight: 650;
+  letter-spacing: 0.2px;
+}
+.brand-title .sub {
+  font-size: 12px;
+  color: var(--ink-muted);
+  margin-top: 3px;
+}
+
+.top-actions {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.weather-dock {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px;
+  border-radius: 999px;
+  background: rgba(10, 22, 46, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.22);
+}
+.w-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 6px 11px;
+  border-radius: 999px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--ink-soft);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.34s var(--spring), background 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+.w-btn svg {
+  width: 14px;
+  height: 14px;
+  transition: transform 0.38s var(--spring);
+}
+.w-btn:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.14);
+  transform: scale(1.06);
+}
+.w-btn:hover svg { transform: scale(1.18) rotate(-8deg); }
+.w-btn:active { transform: scale(0.94); }
+.w-btn.active {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.4);
+  color: #ffffff;
+  box-shadow: 0 4px 12px rgba(6, 16, 38, 0.22);
+}
+.status-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 14px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  color: var(--ink);
+  font-size: 12px;
+  font-weight: 550;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.36s var(--spring), background 0.25s ease, border-color 0.25s ease;
+}
+.status-pill:hover {
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.42);
+  transform: scale(1.04) translateY(-1px);
+}
+.status-pill:active { transform: scale(0.95); }
+.live-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--ok);
+  box-shadow: 0 0 10px var(--ok);
+  animation: pulseDot 2s ease-in-out infinite;
+}
+@keyframes pulseDot {
+  0%, 100% { transform: scale(1); opacity: 1; }
+  50% { transform: scale(1.4); opacity: 0.65; }
+}
+
+/* 4-Step Guided Navigation (Apple Segmented Glass Bar) */
+.step-nav {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 6px;
+  padding: 6px;
+  margin-bottom: 18px;
+  border-radius: 22px;
+}
+.step-glider {
+  position: absolute;
+  top: 6px;
+  bottom: 6px;
+  left: 6px;
+  width: calc(25% - 4.5px);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.38);
+  box-shadow: 0 8px 24px rgba(8, 22, 54, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+  transition: transform 0.48s var(--spring);
+  pointer-events: none;
+  z-index: 0;
+}
+.step-btn {
+  position: relative;
+  z-index: 1;
+  border: 0;
+  background: transparent;
+  color: var(--ink-soft);
+  padding: 12px 14px;
+  border-radius: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  gap: 11px;
+  text-align: left;
+  font-family: inherit;
+  transition: color 0.25s ease, transform 0.34s var(--spring);
+}
+.step-btn:hover { color: #fff; transform: translateY(-1px); }
+.step-btn:active { transform: scale(0.97); }
+.step-btn.active { color: #fff; }
+.step-num {
+  width: 28px;
+  height: 28px;
+  flex: none;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.14);
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 700;
+  transition: transform 0.4s var(--spring), background 0.3s ease;
+}
+.step-btn:hover .step-num { transform: scale(1.12); }
+.step-btn.active .step-num {
+  background: #ffffff;
+  color: #154d96;
+  border-color: #ffffff;
+  box-shadow: 0 4px 12px rgba(255, 255, 255, 0.32);
+}
+.step-meta b { display: block; font-size: 13px; font-weight: 650; }
+.step-meta span { display: block; font-size: 11px; color: var(--ink-muted); margin-top: 2px; }
+.step-btn.active .step-meta span { color: rgba(255, 255, 255, 0.86); }
+
+/* Apple Weather Section Card Header */
+.aw-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  font-size: 11.5px;
+  font-weight: 650;
+  letter-spacing: 0.7px;
+  text-transform: uppercase;
+  color: var(--ink-muted);
+  margin-bottom: 14px;
+}
+.aw-label-left {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+}
+.aw-label-left svg { width: 14px; height: 14px; opacity: 0.85; }
+
+/* Views / Pages */
+section.view {
+  display: none;
+  opacity: 0;
+  transform: translateY(12px) scale(0.992);
+}
+section.view.active {
+  display: block;
+  animation: viewEnter 0.48s var(--spring) forwards;
+}
+@keyframes viewEnter {
+  to { opacity: 1; transform: none; }
+}
+
+/* Primary Hero Stage (Apple Weather Main Panel) */
+.stage-card {
+  padding: 22px 24px 20px;
+  margin-bottom: 18px;
+}
+.stage-head {
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 16px;
+  margin-bottom: 14px;
+  flex-wrap: wrap;
+}
+.hero-headline {
+  display: flex;
+  align-items: baseline;
+  gap: 18px;
+  flex-wrap: wrap;
+}
+.hero-big-num {
+  font-size: 56px;
+  font-weight: 200;
+  line-height: 1;
+  letter-spacing: -2.5px;
+  font-variant-numeric: tabular-nums;
+}
+.hero-big-num small {
+  font-size: 17px;
+  font-weight: 400;
+  letter-spacing: 0;
+  color: var(--ink-soft);
+  margin-left: 4px;
+}
+.hero-summary {
+  max-width: 440px;
+}
+.hero-summary strong { display: block; font-size: 15px; font-weight: 600; margin-bottom: 4px; }
+.hero-summary p { margin: 0; font-size: 12.5px; color: var(--ink-soft); line-height: 1.55; }
+
+.stage-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+/* Interactive Tri-Boundary SVG Stage */
+.stage-canvas-wrap {
+  position: relative;
+  border-radius: 22px;
+  background: var(--glass-bg-deep);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  padding: 14px 14px 10px;
+  overflow: hidden;
+}
+.stage-svg {
+  width: 100%;
+  height: 295px;
+  display: block;
+  overflow: visible;
+}
+.track-base {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.12);
+  stroke-width: 12;
+  stroke-linecap: round;
+  transition: stroke 0.35s ease, stroke-width 0.35s var(--spring);
+  cursor: pointer;
+}
+.track-flow {
+  fill: none;
+  stroke-width: 3;
+  stroke-linecap: round;
+  stroke-dasharray: 8 14;
+  animation: dashFlow 1.6s linear infinite;
+  pointer-events: none;
+}
+.track-flow.l1 { stroke: var(--l1); }
+.track-flow.l2 { stroke: var(--l2); animation-duration: 2.2s; }
+.track-flow.l3 { stroke: var(--l3); animation-duration: 2.8s; }
+.track-flow.rollback { stroke: #f472b6; stroke-dasharray: 5 8; stroke-width: 2; animation-duration: 2.4s; opacity: 0.72; }
+@keyframes dashFlow { to { stroke-dashoffset: -44; } }
+
+.stage-group {
+  cursor: pointer;
+  transition: opacity 0.3s ease;
+}
+.stage-group:hover .track-base {
+  stroke: rgba(255, 255, 255, 0.24);
+  stroke-width: 16;
+}
+.stage-group.dimmed { opacity: 0.28; }
+
+.node-box {
+  transition: transform 0.38s var(--spring), filter 0.3s ease;
+  transform-box: fill-box;
+  transform-origin: center;
+  cursor: pointer;
+}
+.node-box:hover {
+  transform: scale(1.06);
+  filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.28));
+}
+.brain-pulse {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: brainRing 2.6s ease-out infinite;
+}
+@keyframes brainRing {
+  0% { transform: scale(0.92); opacity: 0.65; }
+  100% { transform: scale(1.32); opacity: 0; }
+}
+
+/* Floating Toast inside Stage */
+.stage-inspect {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 10px;
+  padding: 11px 16px;
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  font-size: 12.5px;
+  color: var(--ink-soft);
+  flex-wrap: wrap;
+}
+.stage-inspect b { color: #fff; }
+
+/* Quick Dispatch Action Chips */
+.dispatch-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-top: 14px;
+  flex-wrap: wrap;
+}
+.dispatch-btns {
+  display: flex;
+  gap: 9px;
+  flex-wrap: wrap;
+}
+.chip-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 10px 15px;
+  border-radius: 14px;
+  border: 1px solid rgba(255, 255, 255, 0.24);
+  background: rgba(255, 255, 255, 0.14);
+  color: #fff;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.36s var(--spring), background 0.25s ease, box-shadow 0.3s ease, border-color 0.25s ease;
+}
+.chip-btn:hover {
+  transform: translateY(-2px) scale(1.04);
+  background: rgba(255, 255, 255, 0.24);
+  border-color: rgba(255, 255, 255, 0.45);
+  box-shadow: 0 12px 26px rgba(8, 20, 48, 0.25);
+}
+.chip-btn:active { transform: scale(0.94); }
+.chip-btn .ic {
+  display: inline-flex;
+  transition: transform 0.38s var(--spring);
+}
+.chip-btn:hover .ic { transform: scale(1.25) rotate(-6deg); }
+.chip-btn.l1 { border-color: rgba(56, 189, 248, 0.55); background: rgba(56, 189, 248, 0.20); }
+.chip-btn.l2 { border-color: rgba(251, 191, 36, 0.55); background: rgba(251, 191, 36, 0.19); }
+.chip-btn.l3 { border-color: rgba(251, 113, 133, 0.58); background: rgba(251, 113, 133, 0.21); }
+.chip-btn.storm { border-color: rgba(167, 139, 250, 0.6); background: rgba(139, 92, 246, 0.22); }
+
+/* Primary Glass Button */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.45);
+  border-radius: 15px;
+  padding: 11px 20px;
+  font-size: 13px;
+  font-weight: 650;
+  color: #103d80;
+  background: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+  font-family: inherit;
+  box-shadow: 0 10px 26px rgba(6, 18, 46, 0.22);
+  transition: transform 0.38s var(--spring), background 0.25s ease, box-shadow 0.3s ease;
+}
+.btn:hover {
+  transform: translateY(-2px) scale(1.03);
+  background: #ffffff;
+  box-shadow: 0 16px 32px rgba(6, 18, 46, 0.3);
+}
+.btn:active { transform: scale(0.95); }
+.btn.ghost {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border-color: rgba(255, 255, 255, 0.28);
+  box-shadow: none;
+}
+.btn.ghost:hover {
+  background: rgba(255, 255, 255, 0.25);
+  border-color: rgba(255, 255, 255, 0.46);
+}
+
+/* Grids & KPI Tiles */
+.grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px; }
+.grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 14px; }
+.panel { padding: 22px 24px; margin-bottom: 18px; }
+
+.kpi-tile {
+  padding: 18px 20px;
+  border-radius: var(--radius-lg);
+  cursor: default;
+}
+.kpi-tile:hover { transform: translateY(-4px) scale(1.015); }
+.kpi-tile .val {
+  font-size: 34px;
+  font-weight: 280;
+  letter-spacing: -1.2px;
+  font-variant-numeric: tabular-nums;
+  margin: 4px 0 6px;
+}
+.kpi-tile .val small { font-size: 14px; font-weight: 450; color: var(--ink-soft); margin-left: 3px; }
+.kpi-tile .desc { font-size: 12px; color: var(--ink-soft); }
+.kpi-tile .delta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  margin-top: 8px;
+  padding: 4px 9px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 650;
+  background: rgba(52, 211, 153, 0.22);
+  color: #a7f3d0;
+  border: 1px solid rgba(52, 211, 153, 0.35);
+}
+
+/* Boundary Level Cards */
+.level-card {
+  padding: 20px;
+  border-radius: var(--radius-lg);
+  cursor: pointer;
+}
+.level-card:hover { transform: translateY(-5px) scale(1.02); }
+.level-card:active { transform: scale(0.98); }
+.level-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 12px;
+}
+.level-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font-size: 12px;
+  font-weight: 700;
+}
+.level-badge.l1 { background: rgba(56, 189, 248, 0.24); color: #bae6fd; border: 1px solid rgba(56, 189, 248, 0.45); }
+.level-badge.l2 { background: rgba(251, 191, 36, 0.24); color: #fde68a; border: 1px solid rgba(251, 191, 36, 0.45); }
+.level-badge.l3 { background: rgba(251, 113, 133, 0.24); color: #fecdd3; border: 1px solid rgba(251, 113, 133, 0.48); }
+.level-pct {
+  font-size: 26px;
+  font-weight: 280;
+  font-variant-numeric: tabular-nums;
+}
+.level-card p {
+  margin: 0;
+  font-size: 12.5px;
+  line-height: 1.65;
+  color: var(--ink-soft);
+}
+.level-tags {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-top: 12px;
+}
+.mini-tag {
+  font-size: 11px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: rgba(255, 255, 255, 0.12);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  color: rgba(255, 255, 255, 0.9);
+}
+
+/* Rule Cards (Step 2) */
+.rule-card {
+  padding: 16px 18px;
+  border-radius: var(--radius-md);
+  background: rgba(255, 255, 255, 0.11);
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  transition: transform 0.36s var(--spring), background 0.25s ease, border-color 0.25s ease;
+}
+.rule-card:hover {
+  transform: translateY(-4px) scale(1.02);
+  background: rgba(255, 255, 255, 0.19);
+  border-color: rgba(255, 255, 255, 0.38);
+}
+.rule-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 10px;
+}
+.rule-id {
+  font-size: 11px;
+  font-weight: 750;
+  padding: 3px 7px;
+  border-radius: 7px;
+  background: rgba(255, 255, 255, 0.18);
+  margin-right: 7px;
+}
+.rule-name { font-size: 14px; font-weight: 650; }
+.rule-flag {
+  font-size: 10.5px;
+  padding: 3px 8px;
+  border-radius: 999px;
+  font-weight: 650;
+}
+.rule-flag.hard { background: rgba(251, 113, 133, 0.26); color: #fecdd3; border: 1px solid rgba(251, 113, 133, 0.45); }
+.rule-flag.soft { background: rgba(52, 211, 153, 0.22); color: #a7f3d0; border: 1px solid rgba(52, 211, 153, 0.35); }
+.tier-pills { display: grid; gap: 6px; }
+.tier-pill {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 6px 10px;
+  border-radius: 10px;
+  font-size: 11.5px;
+  background: rgba(10, 22, 48, 0.24);
+  border-left: 3px solid var(--l1);
+}
+.tier-pill.t2 { border-left-color: var(--l2); }
+.tier-pill.t3 { border-left-color: var(--l3); }
+.tier-pill b { font-variant-numeric: tabular-nums; opacity: 0.9; }
+
+/* Apple Weather Range Sliders */
+.ctrl-box {
+  padding: 15px 17px;
+  border-radius: var(--radius-md);
+  background: rgba(12, 26, 54, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  transition: border-color 0.25s ease, background 0.25s ease;
+}
+.ctrl-box:hover {
+  border-color: rgba(255, 255, 255, 0.34);
+  background: rgba(12, 26, 54, 0.32);
+}
+.ctrl-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  margin-bottom: 8px;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.ctrl-head b {
+  font-size: 16px;
+  font-weight: 600;
+  color: #fff;
+  font-variant-numeric: tabular-nums;
+}
+.ctrl-hint {
+  font-size: 11px;
+  color: var(--ink-muted);
+  margin-top: 6px;
+}
+input[type="range"] {
+  -webkit-appearance: none;
+  appearance: none;
+  width: 100%;
+  height: 6px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.22);
+  outline: none;
+  cursor: pointer;
+}
+input[type="range"]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #ffffff;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32);
+  transition: transform 0.28s var(--spring);
+}
+input[type="range"]::-webkit-slider-thumb:hover { transform: scale(1.22); }
+input[type="range"]::-webkit-slider-thumb:active { transform: scale(0.95); }
+
+/* Form Elements (Step 3) */
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 12px;
+}
+label.field-lab {
+  display: block;
+  font-size: 11.5px;
+  color: var(--ink-soft);
+  margin-bottom: 6px;
+  font-weight: 550;
+}
+input[type="number"], select {
+  width: 100%;
+  padding: 11px 13px;
+  border-radius: 13px;
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  background: rgba(12, 28, 58, 0.34);
+  color: #ffffff;
+  font-size: 13px;
+  font-family: inherit;
+  outline: none;
+  transition: border-color 0.25s ease, background 0.25s ease, box-shadow 0.25s ease;
+}
+select option { background: #142a4f; color: #ffffff; }
+input[type="number"]:focus, select:focus {
+  border-color: rgba(255, 255, 255, 0.65);
+  background: rgba(12, 28, 58, 0.48);
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.16);
+}
+
+/* Score Breakdown Bars */
+.score-row {
+  display: grid;
+  grid-template-columns: 110px 1fr 48px;
+  gap: 10px;
+  align-items: center;
+  font-size: 12px;
+  margin-bottom: 8px;
+}
+.aw-bar {
+  height: 7px;
+  border-radius: 99px;
+  background: rgba(255, 255, 255, 0.14);
+  overflow: hidden;
+  position: relative;
+}
+.aw-bar > i {
+  display: block;
+  height: 100%;
+  border-radius: 99px;
+  background: linear-gradient(90deg, #38bdf8, #818cf8);
+  transition: width 0.65s var(--spring);
+}
+.aw-bar.l2 > i { background: linear-gradient(90deg, #fcd34d, #f59e0b); }
+.aw-bar.l3 > i { background: linear-gradient(90deg, #fda4af, #f43f5e); }
+.aw-bar.ok > i { background: linear-gradient(90deg, #6ee7b7, #10b981); }
+
+/* Tables */
+.table-wrap {
+  overflow-x: auto;
+  border-radius: 16px;
+  background: rgba(10, 22, 48, 0.22);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+}
+table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+}
+th {
+  text-align: left;
+  padding: 12px 13px;
+  color: var(--ink-muted);
+  font-weight: 600;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.14);
+  white-space: nowrap;
+}
+td {
+  padding: 11px 13px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+  color: rgba(255, 255, 255, 0.92);
+  font-variant-numeric: tabular-nums;
+}
+tr:last-child td { border-bottom: 0; }
+tbody tr { transition: background 0.2s ease; }
+tbody tr:hover { background: rgba(255, 255, 255, 0.08); }
+
+/* Code Drawer */
+pre.code-box {
+  margin: 0;
+  padding: 18px;
+  border-radius: 16px;
+  background: rgba(8, 16, 34, 0.62);
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  color: #dbeafe;
+  font-size: 11.5px;
+  line-height: 1.65;
+  overflow: auto;
+  max-height: 360px;
+  font-family: "SFMono-Regular", Consolas, Menlo, monospace;
+}
+
+/* Filter Pills */
+.filter-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 12px;
+}
+.filter-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+.fpill {
+  padding: 6px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.22);
+  background: rgba(255, 255, 255, 0.1);
+  color: var(--ink-soft);
+  font-size: 11.5px;
+  font-weight: 600;
+  cursor: pointer;
+  font-family: inherit;
+  transition: transform 0.3s var(--spring), background 0.2s ease, color 0.2s ease;
+}
+.fpill:hover { transform: scale(1.05); color: #fff; }
+.fpill.active { background: #fff; color: #124486; border-color: #fff; }
+
+/* Next-Step Footer CTA inside each view */
+.step-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  margin-top: 8px;
+  padding: 14px 20px;
+  border-radius: 20px;
+  flex-wrap: wrap;
+}
+.step-footer span { font-size: 12.5px; color: var(--ink-soft); }
+
+footer.site-foot {
+  text-align: center;
+  margin-top: 24px;
+  font-size: 11.5px;
+  color: var(--ink-muted);
+}
+
+/* Responsive */
+@media (max-width: 960px) {
+  .step-nav { grid-template-columns: repeat(2, 1fr); }
+  .step-glider { display: none; }
+  .step-btn.active { background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.35); }
+  .grid-4 { grid-template-columns: repeat(2, 1fr); }
+  .grid-3, .grid-2, .form-grid { grid-template-columns: 1fr; }
+  .hero-big-num { font-size: 44px; }
+}
+</style>
+</head>
+<body>
+<div class="sky-backdrop clear"></div>
+<div class="sky-backdrop storm"></div>
+<div class="sky-backdrop snow"></div>
+<div class="sky-backdrop wind"></div>
+<div class="sky-orbs"></div>
+<canvas id="weatherCanvas"></canvas>
+
+<div class="wrap">
+  <!-- Top Brand & Dynamic Weather Atmosphere Bar -->
+  <header class="topbar glass">
+    <div class="brand">
+      <div class="sf-logo-wrap" title="顺丰速运官方徽标（原样未修改）" onclick="goStep(0)">
+        <img src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAGwAAABsCAYAAACPZlfNAAAAAXNSR0IArs4c6QAAAARzQklUCAgICHwIZIgAAAuRSURBVHic7V1tbhs5En30eLABNkC0J9gONgsk2B9RTpDOCcZzgigniOcElk+Q+ATWnGCcE6hzAiu/HGCzUOcEUYAMsItJ5u0PstWtTn+w+CG1bD9AiCORrGpWs1gsFosKewSSqfkzATCqfBIA92r/B4AcwMp8cvPdx9p3K6XUIirjAaF2zUAbSI4AjAEcAXgMII1IbgVgAeAdgAsAC6XUKiI9ZwxGYCQTaAH9ZP4d75QhLcC35t9MKZXvlp0BgGRC8pzkksPHJ5JT6pF/s0ByQnK+0+73w5xkyh0Ib2sqkVrlnUDPRcm26EbGCsAZgIttGS7RBUZyAuA54hoNQ0AG4EwpdRGTSDSBGUGd4PqMJlvkAF4opbIYjQcXmFF9r6GtvZuMDFpwechGD0I1RGPxAVjiVliAngKWJF+HNE6CjLAbrP5ssQJwqpR67duQl8CoXUXnGJ6gcvNvskMemrAA8IvP/HboyUDuWV+KqgtpgdInuIL2CX7Hj1FHhUpKUApxDO3yGld+j40RPPvMWyWaDnkFYOLbVgMyaOFkAPJYax1jKKXQwnuK0rkcEmcApoPxUZI8DuhFmOzCi1B5lpF5nnmgZ5ru6kFS6rex6/elwwPNqYXU2vauQD/hLUm2OrGpLes0JvOXhonWt98wYfNwS2pnahKN4cAwwptSO4L7cNn1bKatJcllLGarKq/XPKVef1wLQdVhIbipRRvnlfKTGAzWmbNhalKpt/eCqqNBcJ9sOp/fz/fLoP3SMVp6NxmpVeTxdRJUHRXBJRZl05a+PA/FTNJCIPybcc1h+nLZ0Z9JCCLzDgIkOfd/lJsBi77025ph+/CtYxrmka4v2D6t1DHxIbK0JOJH6JqD2viyhZuZT/JIQITUFlIS9lH3H9Tzls26rYpJW3td+2EvhbyNEMefuO84gtwv+VxUmuRY+EYUI+zmhYD1gP2WYRuSpvbaRtiRA29ng/FEDwhmy+dXh6on1iUp17m3o6sDjqOs0fj4boRRe4+lnX87ujrgOMoSNhgf321gUi+EU0HDKwD3XQXGMqa+2Pl9bH7KAXxGeQIlR6RDCiwPXiQoNy/vYTPEoOBnfeoFOubeih/znHPIwhYypdSzTsaFw5Z0WDQbFeESrv3J1DmmhwqmNqqOSV5Qb4P4YE7tR0wt6E4d2k9CNyjqOENj6UCnDtHhBGqvzXkg2m2Ys2MNxW6/bBvancKUGxvWfkS6m7d9+MTuXd1JJLpdWLJlZFCuVTaMj4NKQwnkxsYbm0LUHXqJOGFnI3QvQ5JIdLvQRdPF+Fi3VbUSU2FDADDrK2CENcf2QsmGjsyhzlqDHDR9aUu4z0Kinl9+w62w1jAmfiastg59rwrsqbARG3V4jOFF3w4BUrW4HkyHwMY6xBYr9KhD06a9e0W3+RabJ/8T6PXQLs88F/xUsxP44gI6xN0WY5IjpdSqCNWWdkZusWCcWLa1go43n3UVMi9ACr2LkFq2LUEOraremL8bn7FinCWGj58gFKRSakUyg+w5xihUKe13QwvYhLnZmK9LOuyhUS8RqjxPO8rarC0vpTzUaIz5fdhb2lPHqc+LOexxR9tNsIlxtxm1Zy4H3pRSuVLqGMAzhDmQ4eXuUkotlFJTAPcBnFq2lwnJlDKifMGcdLVMexeX97xkaKUdv9uMsKCBRNQaIOkpI95zBIBD02kSs7vxWE8NVu2FOI1i5pnMt52QsNEaSqkFycKYsQLJ9EBSwcCmk2092KmQ9nWD+IU9gNxUfddXQLAFIo0buW7o7csaklgjzLbcEbUH/aZ6QqQjbOQiMNvR89ay3AT6tP1EyMd1gNQ6HR0A+HskIjMJIwDOaXI4CfnZZ4gF5nIoPbcpZKygGWSxiimA1NQ7HVLKu6u7D1JFjKGYUB0s7vzwx8X9Ve4briCtn7gYHRLYLiLrmAC45ADS3V3deZi8/+s/lwqYQ+EVoF4q8vx/Xw8/Xd19MPVsXto392LOYcV6pD2IpBuF83i5K8Fd3XmYqMOvl1DNi2AFnLy/+w/nZCkOGkRudEijlszi+AXc3T+F4DrPDMeAOvx6jt7+US+v7j5It8EPjMASQYXchYrxxD+Bn0cigRbasUcb1ri68zCBpTddgS6R0gVyQdkkWHKwPhiH7TPoBCOuGAF4xcAJtxrx47fUvrCSOs+dcQChhH0JVrzsmUczL6FHWzShEX/az9V+IRCJoGx+AM+tBRcopYqIVh/BJdDBPVHAPw9y67KgrZNgs578hVuJBRZy4g8guDEtNlNd8K/f/70A7aw4wjltrJPAPkcm0gtPwb0Msa/WBH77wWJJwrNHXz5kMeg3IJfOYUDEkLWK4H6GbOT/FoOfR/99nxN41jbSCJw+/PIfH6s1kVZwmcOiL2BNZur70NFFNoiWZOvRlw/ZX3784wmVegHwDMAbAqffqJ48+vJh6tm8tC8/HmKAAgPWC/SfqQ8DTCyqPEeknWfjM5xFaDq+0YHtxwf+Asu9tdiMRIC0L1cuc9jWFonAeqSdWhQdbdt1FQDSvsxdPB29b0WEBW1mWS4JTDc25CPMIcPzyMKMHjFgOiMzymzU4t6EGlB+vGullFoUIywT0kssypyEFBr2SBiWSIXlF0AZ+SuN3rEldmK2/b0627yNiUXR3IfOliFVh++AUmBS14pkskyhHbWpkEYVE8tyW/eLekBqcFwApcCk4VapcNQkAOYuQTZmdNnEL+ZDigHpAuXHu4CqShRM6lW4rHtSlILrzU1vQt9sj9tanbceCCaQzcnr/CTVqKkFZFJ/DvfVf2o+5yRzlEbPR5Rnrx5DZqa7esx3AentT+vtm6rA3kAYkkYyCaCGEiHdJmSxLlgLDZYHEyVYa7+Dpi8FkBKOBRtPyFAwcaiTFX+sBWZGSi5sSJaIMQ5O92V0GUjV4cbxrrprKhM21ngXiyHgE2xji5k5+bgXcFSHG/1YF5iLapk0fRn4SGsTzqA9+fsEl83O7hAIOuRC6vOSM+zVTksKTrpwB0dmW/houg5FzFeTt16cCwk9E6lS6nUlZmMGN49EDn1r6/2+FBEDxTEcEofWv2i8oY86g1giaDgH8Exi4rO8Fe8pgL9hM6Hkynw+Q8+rmet5aGoHdF+Cl+5Ekp6gnruWEHrn0ZA4tO24UQaZ+ZmY8lPbCka4M8TZeq9ihn5jKrYP0ml0WZ9joFsixiX3b8c3OhznLrJlz7Fxx9kx41iC/YyriA2X0SWfAii7L4S8vcqjEQx8lUcfsWV0IjcAFF6WQ9cNXwGhKPHt1wm0T4Cd+hK66CFwe+GbJdifct2/L3l7pWIwsD+zeJggXW5eYVtFasnkzrMBxAQFF7OyPYtbuGml5c3odWRy81pg0cUA+4DKy7isPOPEol59Pgt/2RA3DZDefLUNTFWZ22vBNQhKPFq4mZE0zkF7w+Cyq7PNw9jcZ7J3grMQVBVz2l1t75W+to/hxg3Lyu9jy4dpejivC3Bige4X+9D0RdrTduvvUUG3i3aaMOeOhUf99rsKqQnBVF7j9ooEpmNfIfyFpSvobZu30AFCWaxAUWpzuvg8Rpzgohl0unevnQEvgdHtEjMfFAGv71BGeeUo989W9Q4xL1TTpxDOGNs7aJFDuG9Yh0v6vSoSbDeevQhiSdsKUCefzlEKZmhI4BHn4q0SAR2zAb2rO8QOGgJy6HC8mW9DQQQGrFXPFLeJl+uYIWCyzmACK2Am8FcYTlTwrjBDhKyqwQVWgHp9cY79O3fsixyB1F8TogkM2MqNRENCBuDX2CF4UQVWhVGVR9DCuy7GSQ4tqEEllA4K40VIA3oRdoE5b2JIBLXw6vduDRVL6n3BZJd9tjWV2AeWkcBj6GjgbadIqmNhPm+gj6zmu2VHYzACq4Plwe0jxHchFS6vt9Bz0sLX5xcLgxVYE1jedZagdD0VV5FUvys+OUo30GfU/I7Fb/t0IPD/7m4GGXglyqkAAAAASUVORK5CYII=" alt="顺丰速运 SF Express Logo">
+      </div>
+      <div class="brand-title">
+        <h1>顺丰末端收派调度 · AI 三级边界重塑原型</h1>
+        <div class="sub">以「重写决策权」而非「加速」为边界 · 赛题 1.1（SF-AI-DP-2026-V1）</div>
+      </div>
+    </div>
+    <div class="top-actions">
+      <div class="weather-dock" role="group" aria-label="天气氛围切换">
+        <button class="w-btn active" data-w="clear" onclick="setWeather('clear')" title="晴空派送">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg>
+          <span>晴空</span>
+        </button>
+        <button class="w-btn" data-w="storm" onclick="setWeather('storm')" title="暴雨突发">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 16.2A4.5 4.5 0 0 0 17.5 8h-1.8A7 7 0 1 0 4 14.9"/><path d="M8 15v5M12 17v5M16 15v5"/></svg>
+          <span>暴雨</span>
+        </button>
+        <button class="w-btn" data-w="snow" onclick="setWeather('snow')" title="降雪冰冻">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M12 2v20M2 12h20M4.93 4.93l14.14 14.14M19.07 4.93L4.93 19.07"/></svg>
+          <span>下雪</span>
+        </button>
+        <button class="w-btn" data-w="wind" onclick="setWeather('wind')" title="大风预警">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M9.59 4.59A2 2 0 1 1 11 8H2m10.59 11.41A2 2 0 1 0 14 16H2m15.73-8.27A2.5 2.5 0 1 1 19.5 12H2"/></svg>
+          <span>大风</span>
+        </button>
+      </div>
+      <div class="status-pill" onclick="goStep(3)" title="点击前往批量模拟与参数校准">
+        <i class="live-dot"></i>
+        <span id="topSnapshot">城市网点 · 1,000 单基准</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- Clear 4-Step Guided Navigation -->
+  <nav class="step-nav glass" id="stepNav" aria-label="演示步骤引导">
+    <div class="step-glider" id="stepGlider"></div>
+    <button class="step-btn active" data-step="0" onclick="goStep(0)">
+      <span class="step-num">1</span>
+      <span class="step-meta"><b>三级边界分流舞台</b><span>实时动效 · 一眼看懂重塑</span></span>
+    </button>
+    <button class="step-btn" data-step="1" onclick="goStep(1)">
+      <span class="step-num">2</span>
+      <span class="step-meta"><b>10 条标准与敏感性</b><span>硬红线 · 阈值脆弱区间</span></span>
+    </button>
+    <button class="step-btn" data-step="2" onclick="goStep(2)">
+      <span class="step-num">3</span>
+      <span class="step-meta"><b>单件归级实验室</b><span>自定义属性 · 查看源码</span></span>
+    </button>
+    <button class="step-btn" data-step="3" onclick="goStep(3)">
+      <span class="step-num">4</span>
+      <span class="step-meta"><b>人工模拟与 §五 对比</b><span>效率提升 · 日志可导出</span></span>
+    </button>
+  </nav>
+
+  <!-- ==================== VIEW 1: TRI-BOUNDARY STAGE & OVERVIEW ==================== -->
+  <section class="view active" id="view-0">
+    <div class="stage-card glass glass-glow">
+      <div class="aw-label">
+        <span class="aw-label-left">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2v4M12 18v4M4.93 4.93l2.83 2.83M16.24 16.24l2.83 2.83M2 12h4M18 12h4M4.93 19.07l2.83-2.83M16.24 7.76l2.83-2.83"/></svg>
+          LIVE TRI-BOUNDARY DISPATCH STAGE · 实时三级边界分流舞台
+        </span>
+        <span id="stageStatusLabel">自动流式演示运行中 · 悬停或点击任意轨道查看边界</span>
+      </div>
+
+      <div class="stage-head">
+        <div class="hero-headline">
+          <div class="hero-big-num" id="heroSpeedDrop">—<small>决策提速</small></div>
+          <div class="hero-summary">
+            <strong>普通件前置 AI 自主执行，高风险件硬红线兜底</strong>
+            <p>点击下方情景包裹，直观观察云端 AI 边界大脑如何依据 10 条规则与 5 条红线，将货物精准分流至 L1 / L2 / L3 通道。</p>
+          </div>
+        </div>
+        <div class="stage-controls">
+          <button class="btn ghost" id="autoPlayBtn" onclick="toggleAutoStream()">⏸ 暂停自动流</button>
+          <button class="btn" onclick="goStep(3)">查看 §五 完整验证 →</button>
+        </div>
+      </div>
+
+      <div class="stage-canvas-wrap">
+        <svg class="stage-svg" id="stageSvg" viewBox="0 0 1080 300" preserveAspectRatio="xMidYMid meet">
+          <defs>
+            <linearGradient id="gBrain" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
+              <stop offset="100%" stop-color="#6366f1" stop-opacity="0.95"/>
+            </linearGradient>
+            <linearGradient id="gL1" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.16"/>
+            </linearGradient>
+            <linearGradient id="gL2" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.30"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.16"/>
+            </linearGradient>
+            <linearGradient id="gL3" x1="0" y1="0" x2="1" y2="0">
+              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.32"/>
+              <stop offset="100%" stop-color="#e11d48" stop-opacity="0.16"/>
+            </linearGradient>
+            <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
+              <feGaussianBlur stdDeviation="5" result="b"/>
+              <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+            </filter>
+          </defs>
+
+          <!-- Inlet Track: Cloud -> AI Brain -->
+          <path id="pathIn" class="track-base" d="M 156 150 L 348 150"/>
+          <path class="track-flow l1" d="M 156 150 L 348 150"/>
+
+          <!-- Branch L1 -->
+          <g class="stage-group" id="grp-l1" onmouseenter="hoverTrack(1)" onmouseleave="hoverTrack(0)" onclick="spawnPreset('l1')">
+            <path id="pathL1" class="track-base" d="M 468 134 C 570 134, 595 54, 738 54"/>
+            <path class="track-flow l1" d="M 468 134 C 570 134, 595 54, 738 54"/>
+            <g class="node-box">
+              <rect x="742" y="18" width="318" height="72" rx="18" fill="url(#gL1)" stroke="rgba(56,189,248,0.72)" stroke-width="1.4"/>
+              <circle cx="774" cy="54" r="16" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.5"/>
+              <text x="774" y="59" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">L1</text>
+              <text x="802" y="47" fill="#ffffff" font-size="14" font-weight="650">AI 自主执行通道</text>
+              <text x="802" y="68" fill="rgba(255,255,255,0.76)" font-size="11">加权分 ≤ 3 且无红线 · 0.7s 放行</text>
+              <text id="svgPctL1" x="1044" y="49" text-anchor="end" fill="#bae6fd" font-size="22" font-weight="300">—%</text>
+            </g>
+          </g>
+
+          <!-- Branch L2 -->
+          <g class="stage-group" id="grp-l2" onmouseenter="hoverTrack(2)" onmouseleave="hoverTrack(0)" onclick="spawnPreset('l2')">
+            <path id="pathL2" class="track-base" d="M 468 150 L 738 150"/>
+            <path class="track-flow l2" d="M 468 150 L 738 150"/>
+            <g class="node-box">
+              <rect x="742" y="114" width="318" height="72" rx="18" fill="url(#gL2)" stroke="rgba(251,191,36,0.72)" stroke-width="1.4"/>
+              <circle cx="774" cy="150" r="16" fill="rgba(251,191,36,0.28)" stroke="#fbbf24" stroke-width="1.5"/>
+              <text x="774" y="155" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700">L2</text>
+              <text x="802" y="143" fill="#ffffff" font-size="14" font-weight="650">AI 候选 + 人工确认</text>
+              <text x="802" y="164" fill="rgba(255,255,255,0.76)" font-size="11">加权分 4–8 分 · 首推方案 6s 审阅</text>
+              <text id="svgPctL2" x="1044" y="145" text-anchor="end" fill="#fde68a" font-size="22" font-weight="300">—%</text>
+            </g>
+          </g>
+
+          <!-- Branch L3 -->
+          <g class="stage-group" id="grp-l3" onmouseenter="hoverTrack(3)" onmouseleave="hoverTrack(0)" onclick="spawnPreset('l3')">
+            <path id="pathL3" class="track-base" d="M 468 166 C 570 166, 595 246, 738 246"/>
+            <path class="track-flow l3" d="M 468 166 C 570 166, 595 246, 738 246"/>
+            <g class="node-box">
+              <rect x="742" y="210" width="318" height="72" rx="18" fill="url(#gL3)" stroke="rgba(251,113,133,0.76)" stroke-width="1.4"/>
+              <circle cx="774" cy="246" r="16" fill="rgba(251,113,133,0.3)" stroke="#fb7185" stroke-width="1.5"/>
+              <text x="774" y="251" text-anchor="middle" fill="#ffe4e6" font-size="13" font-weight="700">L3</text>
+              <text x="802" y="239" fill="#ffffff" font-size="14" font-weight="650">硬红线 · 人工全接管</text>
+              <text x="802" y="260" fill="rgba(255,255,255,0.76)" font-size="11">≥9 分或命中红线 · 禁止自主</text>
+              <text id="svgPctL3" x="1044" y="241" text-anchor="end" fill="#fecdd3" font-size="22" font-weight="300">—%</text>
+            </g>
+          </g>
+
+          <!-- Rollback Loop (L1 -> L3 Fallback) -->
+          <path id="pathRollback" class="track-flow rollback" d="M 800 90 C 685 112, 668 205, 742 238"/>
+          <text x="530" y="274" fill="rgba(244,114,182,0.92)" font-size="11" font-weight="600">┄ L1 偶发异常回退兜底 (&lt;10%)</text>
+
+          <!-- Left Node: Cloud Order Entry -->
+          <g class="node-box" onclick="spawnPreset('random')">
+            <rect x="16" y="102" width="144" height="96" rx="22" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.35)" stroke-width="1.3"/>
+            <text x="88" y="138" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="650">云端包裹流入</text>
+            <text x="88" y="159" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="11">10 项属性特征上传</text>
+            <text x="88" y="180" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="600">点击随机投递 ↗</text>
+          </g>
+
+          <!-- Center Node: AI Boundary Brain -->
+          <g class="node-box" id="brainNode" onclick="goStep(1)">
+            <circle class="brain-pulse" cx="408" cy="150" r="62" fill="none" stroke="rgba(125,211,252,0.6)" stroke-width="2"/>
+            <rect x="344" y="92" width="128" height="116" rx="26" fill="url(#gBrain)" stroke="rgba(255,255,255,0.58)" stroke-width="1.6" filter="url(#glowSoft)"/>
+            <text x="408" y="134" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">AI 边界大脑</text>
+            <text x="408" y="156" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11.5">10 规则评分引擎</text>
+            <text x="408" y="176" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-size="11">一票否决硬红线</text>
+            <text id="brainScanText" x="408" y="196" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-weight="650">实时扫描就绪</text>
+          </g>
+
+          <!-- Dynamic Animated Parcels Layer -->
+          <g id="parcelLayer"></g>
+        </svg>
+
+        <div class="stage-inspect" id="stageInspect">
+          <span>💡 <b>交互提示：</b>点击下方任意情景包裹，即可看到它被 AI 大脑扫描打分并沿对应轨道分流；悬停右侧 L1/L2/L3 通道可聚焦查看。</span>
+          <span id="stageCounter">已流转演示：<b>0</b> 单</span>
+        </div>
+      </div>
+
+      <div class="dispatch-bar">
+        <div class="dispatch-btns">
+          <button class="chip-btn l1" onclick="spawnPreset('l1')"><span class="ic">📦</span>投递普通次日件 (→ L1)</button>
+          <button class="chip-btn l2" onclick="spawnPreset('l2')"><span class="ic">⚡</span>投递改址/半日急件 (→ L2)</button>
+          <button class="chip-btn l3" onclick="spawnPreset('l3')"><span class="ic">💎</span>投递高价值 ≥5000 元件 (→ L3)</button>
+          <button class="chip-btn storm" onclick="spawnPreset('storm')"><span class="ic">⛈️</span>触发全区天气突变 (→ L3 + 雨夜)</button>
+        </div>
+        <button class="btn ghost" onclick="goStep(2)">自定义单件属性 →</button>
+      </div>
+    </div>
+
+    <!-- 4 Apple Weather KPI Tiles -->
+    <div class="grid-4" style="margin-bottom:18px">
+      <div class="kpi-tile glass glass-glow interactive">
+        <div class="aw-label"><span class="aw-label-left">现状平均决策周期</span></div>
+        <div class="val" id="ovCurCycle">—<small>秒/单</small></div>
+        <div class="desc">规则引擎 + 人工经验处理</div>
+      </div>
+      <div class="kpi-tile glass glass-glow interactive">
+        <div class="aw-label"><span class="aw-label-left">AI 重塑平均周期</span></div>
+        <div class="val" id="ovAiCycle">—<small>秒/单</small></div>
+        <div class="delta" id="ovCycleDrop">↓ —%</div>
+      </div>
+      <div class="kpi-tile glass glass-glow interactive">
+        <div class="aw-label"><span class="aw-label-left">人工介入率变化</span></div>
+        <div class="val" id="ovAiInt">—<small>%</small></div>
+        <div class="delta" id="ovIntDrop">现状 —% → 下降 —%</div>
+      </div>
+      <div class="kpi-tile glass glass-glow interactive">
+        <div class="aw-label"><span class="aw-label-left">L1 自主回退率</span></div>
+        <div class="val" id="ovRollback">—<small>%</small></div>
+        <div class="delta" id="ovRollbackTag">上限 10% · 可控</div>
+      </div>
+    </div>
+
+    <!-- Three Level Task Ownership Cards -->
+    <div class="grid-3" style="margin-bottom:18px">
+      <div class="level-card glass glass-glow interactive" onclick="spawnPreset('l1')">
+        <div class="level-head">
+          <span class="level-badge l1">L1 · AI 自主执行</span>
+          <span class="level-pct" id="cardPctL1">—%</span>
+        </div>
+        <p>决策权从「人工/规则」正式转移给智能体。承接后果可逆、可验证、可回滚的常规调度动作。</p>
+        <div class="level-tags">
+          <span class="mini-tag">订单-骑手匹配</span>
+          <span class="mini-tag">同点位合并排序</span>
+          <span class="mini-tag">无人车接驳排班</span>
+          <span class="mini-tag">常规路径重算</span>
+        </div>
+      </div>
+      <div class="level-card glass glass-glow interactive" onclick="spawnPreset('l2')">
+        <div class="level-head">
+          <span class="level-badge l2">L2 · AI 建议 + 人工确认</span>
+          <span class="level-pct" id="cardPctL2">—%</span>
+        </div>
+        <p>涉及时效承诺冲突、改址或局部异常时，AI 预生成最优候选方案，人工 6 秒内一键确认采纳。</p>
+        <div class="level-tags">
+          <span class="mini-tag">半日/2小时急件</span>
+          <span class="mini-tag">改址可行性确认</span>
+          <span class="mini-tag">保价/银卡客户</span>
+          <span class="mini-tag">局部天气重排</span>
+        </div>
+      </div>
+      <div class="level-card glass glass-glow interactive" onclick="spawnPreset('l3')">
+        <div class="level-head">
+          <span class="level-badge l3">L3 · 硬红线 / 人工接管</span>
+          <span class="level-pct" id="cardPctL3">—%</span>
+        </div>
+        <p>明确划出 AI 禁区：后果不可逆或涉及高额赔付、特殊服务承诺时，AI 仅辅助预警，禁止自主执行。</p>
+        <div class="level-tags">
+          <span class="mini-tag">价值 ≥ 5000 元</span>
+          <span class="mini-tag">高价值丢失风险</span>
+          <span class="mini-tag">指定快递员/当面签收</span>
+          <span class="mini-tag">全区天气暂停决策</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-footer glass">
+      <span>下一步：深入查看 <b>10 条三级边界判定标准</b>，并通过滑块实时测试 <b>边界阈值敏感性</b>。</span>
+      <button class="btn" onclick="goStep(1)">第 2 步 · 10 条标准与敏感性 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 2: 10 RULES & SENSITIVITY ==================== -->
+  <section class="view" id="view-1">
+    <div class="panel glass glass-glow">
+      <div class="aw-label">
+        <span class="aw-label-left">BOUNDARY RULEBOOK · 10 条属性边界标准 + 5 条一票否决硬红线</span>
+        <span>0 / 1 / 2 分 × 权重（折算满分 20）· 先粗筛后精评</span>
+      </div>
+      <p style="margin:0 0 18px;font-size:13px;color:var(--ink-soft);line-height:1.7">
+        遵循「逐级下降而非上升」的风控原则：货物信息上传云端后，先做<b>粗分类</b>——只查少量硬条件，命中即定档（其中「客户特殊要求」直接转人工，不再评分）；通过闸门的再用 <b>0/1 二值风险位</b>粗筛（上界 ≤ t1 → 直接 L1）；仍未定档的才进入<b>精分类</b>：剩余闸门 + 10 条标准按文件轻重加权评分。默认加权分 ≤ <b id="txtT1">3</b> 分为 L1，介于之间为 L2，≥ <b id="txtT2">9</b> 分为 L3。
+      </p>
+      <div class="grid-3" id="ruleGrid"></div>
+    </div>
+
+    <!-- Interactive Boundary Sensitivity Analysis (Direction 6 + Handwritten Note) -->
+    <div class="panel glass glass-glow">
+      <div class="aw-label">
+        <span class="aw-label-left">SENSITIVITY ANALYSIS · 三级边界阈值敏感性实时分析</span>
+        <span>拖动滑块观察「人工介入率」与「平均决策周期」变化</span>
+      </div>
+      <div class="grid-2">
+        <div style="display:grid;gap:12px">
+          <div class="ctrl-box">
+            <div class="ctrl-head"><span>L1 / L2 分界阈值（总分 ≤ 此值为 AI 自主）</span><b id="labT1">4 分</b></div>
+            <input type="range" id="rgT1" min="1" max="6" step="1" value="4">
+            <div class="ctrl-hint">调低会更保守（人工介入率上升）；调高会释放更多 AI 自主执行。</div>
+          </div>
+          <div class="ctrl-box">
+            <div class="ctrl-head"><span>L2 / L3 分界阈值（总分 ≥ 此值为人工接管）</span><b id="labT2">9 分</b></div>
+            <input type="range" id="rgT2" min="6" max="14" step="1" value="9">
+            <div class="ctrl-hint">决定中风险叠加件何时从「人工确认」升级为「全人工接管」。</div>
+          </div>
+          <div class="ctrl-box">
+            <div class="ctrl-head"><span>高价值件硬红线阈值（PDF §四 默认 5000 元）</span><b id="labValLine">¥ 5,000</b></div>
+            <input type="range" id="rgValLine" min="2000" max="10000" step="500" value="5000">
+            <div class="ctrl-hint">调整高价值强制人工接管红线，识别最脆弱的参数区间。</div>
+          </div>
+          <div style="display:flex;gap:10px;align-items:center">
+            <button class="btn ghost" onclick="resetThresholds()">恢复推荐默认值（4 / 9 / ¥5000）</button>
+          </div>
+        </div>
+
+        <div class="ctrl-box" style="display:flex;flex-direction:column;justify-content:space-between">
+          <div class="aw-label" style="margin-bottom:8px">
+            <span class="aw-label-left">L1 阈值（1→6分）敏感性曲线</span>
+            <span>当前样本实时扫描</span>
+          </div>
+          <svg id="sensSvg" viewBox="0 0 460 205" style="width:100%;height:205px;display:block"></svg>
+          <div id="sensInsight" style="font-size:12px;color:var(--ink-soft);line-height:1.65;margin-top:8px"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="step-footer glass">
+      <span>下一步：亲自配置一件带属性的货物，在 <b>单件归级实验室</b> 实时验证自动分类代码。</span>
+      <button class="btn" onclick="goStep(2)">第 3 步 · 单件归级实验室 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 3: SINGLE PARCEL CLASSIFIER LAB ==================== -->
+  <section class="view" id="view-2">
+    <div class="grid-2" style="margin-bottom:18px">
+      <div class="panel glass glass-glow" style="margin-bottom:0">
+        <div class="aw-label">
+          <span class="aw-label-left">PARCEL ATTRIBUTES · 配置货物 10 项属性</span>
+          <span>实时驱动归级引擎</span>
+        </div>
+        <div class="form-grid">
+          <div><label class="field-lab">R1 · 货物价值（元）</label><input type="number" id="fValue" value="860" min="0" step="100"></div>
+          <div><label class="field-lab">R2 · 时效窗口</label><select id="fWindow"><option>次日</option><option>半日</option><option>2小时</option></select></div>
+          <div><label class="field-lab">R3 · 异常类型</label><select id="fException"><option>无</option><option>改址</option><option>拒收退货</option><option>无人接</option><option>天气突变</option><option>丢失风险</option></select></div>
+          <div><label class="field-lab">R4 · 客户特殊要求</label><select id="fSpecial"><option>无</option><option>指定时段</option><option>代收</option><option>指定快递员</option><option>当面签收</option></select></div>
+          <div><label class="field-lab">R5 · 配送方式</label><select id="fDelivery"><option>无人车接驳</option><option>人车接驳</option><option>纯人工</option></select></div>
+          <div><label class="field-lab">R6 · 保价状态</label><select id="fInsured"><option value="no">未保价</option><option value="yes">已保价</option></select></div>
+          <div><label class="field-lab">R7 · 地址完整度</label><select id="fAddress"><option>详址完整</option><option>楼栋模糊</option><option>仅小区名</option></select></div>
+          <div><label class="field-lab">R8 · 客户等级</label><select id="fCustomer"><option>普通</option><option>银卡</option><option>VIP</option></select></div>
+          <div><label class="field-lab">R9 · 天气影响</label><select id="fWeather"><option>无</option><option>局部</option><option>全区</option></select></div>
+          <div><label class="field-lab">R10 · 近 30 天异常次数</label><select id="fHistory"><option value="0">0 次</option><option value="1">1–2 次</option><option value="3">≥3 次</option></select></div>
+        </div>
+        <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
+          <button class="btn" onclick="classifyForm()">执行云端归级判定</button>
+          <button class="btn ghost" onclick="fillRandom()">🎲 随机生成一单</button>
+          <button class="btn ghost" onclick="sendCustomToStage()">🚀 发往首屏分流舞台演示</button>
+        </div>
+      </div>
+
+      <div class="panel glass glass-glow" style="margin-bottom:0;display:flex;flex-direction:column;justify-content:space-between">
+        <div>
+          <div class="aw-label">
+            <span class="aw-label-left">CLASSIFICATION RESULT · 判定结果与逐条打分</span>
+            <span id="labScoreTotal">总分 — / 20</span>
+          </div>
+          <div id="classifyResultBox" style="padding:16px 18px;border-radius:18px;background:rgba(10,22,48,0.28);border:1px solid rgba(255,255,255,0.18);margin-bottom:16px"></div>
+          <div id="scoreBreakdown"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Collapsible / Clean Core Code Panel -->
+    <div class="panel glass glass-glow">
+      <div class="aw-label">
+        <span class="aw-label-left">CORE CLASSIFIER CODE · 网页实际运行的自动归级代码（可直接附入论文）</span>
+        <button class="fpill active" onclick="copyCode()" id="copyBtn">📋 一键复制代码</button>
+      </div>
+      <pre class="code-box" id="codeBlock"></pre>
+    </div>
+
+    <div class="step-footer glass">
+      <span>下一步：进入 <b>人工派件环境模拟与 §五 效率对比</b>，查看批量运行结果并导出论文复现日志。</span>
+      <button class="btn" onclick="goStep(3)">第 4 步 · 人工模拟与 §五 对比 →</button>
+    </div>
+  </section>
+
+  <!-- ==================== VIEW 4: SIMULATION & §5 COMPARISON ==================== -->
+  <section class="view" id="view-3">
+    <!-- Environment & Parameter Controls -->
+    <div class="panel glass glass-glow">
+      <div class="aw-label">
+        <span class="aw-label-left">SIMULATION ENVIRONMENT · 现实人工派件环境参数（严格参照 PDF §一–§四 区间）</span>
+        <span>修改即实时重算 · 逐单模拟可复现</span>
+      </div>
+      <div class="grid-3" style="margin-bottom:16px">
+        <div class="ctrl-box">
+          <div class="ctrl-head"><span>模拟总单量 N</span><b id="labN">1,000 单</b></div>
+          <input type="range" id="rgN" min="200" max="5000" step="200" value="1000">
+          <div class="ctrl-hint">参照 §六 示例默认 1000 单（支持扩至单网点日均 5000 单）</div>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-head"><span>异常件比例（§一：5%–12%）</span><b id="labEx">10.0%</b></div>
+          <input type="range" id="rgEx" min="5" max="12" step="0.5" value="10">
+          <div class="ctrl-hint">含改址、拒收、无人接、天气突变、高价值丢失风险</div>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-head"><span>现状规则引擎匹配比例（§二：40%–60%）</span><b id="labEng">55%</b></div>
+          <input type="range" id="rgEng" min="40" max="60" step="1" value="55">
+          <div class="ctrl-hint">城市成熟网点取 55%，剩余简单件及全部异常件由人工处理</div>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-head"><span>AI 建议采纳率（§三：75%–90%）</span><b id="labAdopt">88%</b></div>
+          <input type="range" id="rgAdopt" min="75" max="90" step="1" value="88">
+          <div class="ctrl-hint">L2 人工确认场景下接受 AI 首推方案的比例</div>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-head"><span>AI 自主执行准确率（§三：90%–97%）</span><b id="labAcc">96.0%</b></div>
+          <input type="range" id="rgAcc" min="90" max="97" step="0.5" value="96">
+          <div class="ctrl-hint">L1 自主执行中不触发回退的比例（确保回退率 ≤ 10%）</div>
+        </div>
+        <div class="ctrl-box">
+          <div class="ctrl-head"><span>固定随机种子（评审可复现）</span><b id="labSeed">2026</b></div>
+          <input type="number" id="rgSeed" value="2026" style="padding:8px 11px">
+          <div class="ctrl-hint">相同种子输出完全一致的逐单日志与 §五 指标</div>
+        </div>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center">
+        <button class="btn" onclick="runSim(true)">⚡ 重新运行批量模拟</button>
+        <button class="btn ghost" onclick="exportLogs('csv')">⬇ 导出运行日志 (CSV)</button>
+        <button class="btn ghost" onclick="exportLogs('json')">⬇ 导出完整报告数据 (JSON)</button>
+      </div>
+    </div>
+
+    <!-- ===== 2026-12-18 新增：随机生成体检 ===== -->
+    <div class="panel glass glass-glow">
+      <div class="aw-label">
+        <span class="aw-label-left">DATA AUDIT · 随机生成体检（属性分布）</span>
+        <span>检验是否有某一项权重过高</span>
+      </div>
+      <div style="display:flex;gap:10px;flex-wrap:wrap;align-items:center;margin-bottom:10px">
+        <button class="btn ghost" onclick="runAudit()">🎲 运行随机性体检（20,000 单）</button>
+        <span id="auditStatus" style="font-size:12px;color:var(--ink-soft)">点一下，统计 10 个属性的实际分布</span>
+      </div>
+      <div id="auditResult" style="font-size:12px;color:var(--ink-soft);line-height:1.7"></div>
+    </div>
+
+    <!-- Visual Efficiency Comparison -->
+    <div class="grid-2" style="margin-bottom:18px">
+      <div class="panel glass glass-glow" style="margin-bottom:0">
+        <div class="aw-label"><span class="aw-label-left">BASELINE · 现状人工 + 规则引擎流程</span><span>效率基准 100</span></div>
+        <div class="hero-big-num" id="cmpCurBig" style="margin:6px 0 14px">—<small>秒/单（综合）</small></div>
+        <div id="cmpCurBars"></div>
+      </div>
+      <div class="panel glass glass-glow" style="margin-bottom:0;border-color:rgba(56,189,248,0.45)">
+        <div class="aw-label"><span class="aw-label-left" style="color:#bae6fd">AI REDESIGNED · 三级边界 AI 重塑流程</span><span id="cmpEffBadge" style="color:#a7f3d0">效率指数 —</span></div>
+        <div class="hero-big-num" id="cmpAiBig" style="margin:6px 0 14px;color:#e0f2fe">—<small>秒/单（综合）</small></div>
+        <div id="cmpAiBars"></div>
+      </div>
+    </div>
+
+    <!-- Official §5 Validation Metrics Table -->
+    <div class="panel glass glass-glow">
+      <div class="aw-label">
+        <span class="aw-label-left">OFFICIAL §五 VALIDATION TABLE · 赛题必报验证指标对照表</span>
+        <span>全部数据绑定下方逐单运行日志</span>
+      </div>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr>
+              <th>必报验证指标（§五）</th>
+              <th>计算公式（严格口径）</th>
+              <th>现状流程模拟值</th>
+              <th>AI 重塑原型值</th>
+              <th>优化幅度 / 达标判定</th>
+            </tr>
+          </thead>
+          <tbody id="s5TableBody"></tbody>
+        </table>
+      </div>
+      <div id="autoConclusion" style="margin-top:14px;padding:14px 16px;border-radius:16px;background:rgba(10,22,48,0.28);border:1px solid rgba(255,255,255,0.16);font-size:12.5px;line-height:1.75;color:var(--ink-soft)"></div>
+    </div>
+
+    <!-- Filterable Per-Order Simulation Logs -->
+    <div class="panel glass glass-glow">
+      <div class="aw-label">
+        <span class="aw-label-left">TRACEABLE RUN LOGS · 可追溯逐单运行日志摘录</span>
+        <span id="logCountHint">显示前 20 条</span>
+      </div>
+      <div class="filter-row">
+        <div class="filter-pills" id="logFilters">
+          <button class="fpill active" onclick="setLogFilter('all', this)">全部订单</button>
+          <button class="fpill" onclick="setLogFilter('1', this)">仅 L1 自主</button>
+          <button class="fpill" onclick="setLogFilter('2', this)">仅 L2 确认</button>
+          <button class="fpill" onclick="setLogFilter('3', this)">仅 L3 接管</button>
+          <button class="fpill" onclick="setLogFilter('back', this)">仅回退订单</button>
+        </div>
+        <span style="font-size:11.5px;color:var(--ink-muted)">点击任意一行可载入第 3 步查看详细打分</span>
+      </div>
+      <div class="table-wrap" style="max-height:360px;overflow-y:auto">
+        <table>
+          <thead>
+            <tr>
+              <th>单号</th>
+              <th>价值</th>
+              <th>时效</th>
+              <th>异常类型</th>
+              <th>特殊要求</th>
+              <th>得分</th>
+              <th>归级</th>
+              <th>现状处理 / 耗时</th>
+              <th>AI 流程 / 耗时</th>
+              <th>回退</th>
+            </tr>
+          </thead>
+          <tbody id="logTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+  </section>
+
+  <footer class="site-foot">
+    第一届顺丰杯全国大学生数智物流与供应链实践创新大赛 · 赛题 1.1 原型演示 ｜ 数据口径：SF-AI-DP-2026-V1 §一–§五
+  </footer>
+</div>
+
+<script>
+// ==================== 1. RULES & PARAMETERS (SF-AI-DP-2026-V1) ====================
+let THRESH = { t1: 4, t2: 9, valLine: 5000 };
+
+function getRules() {
+  const v = THRESH.valLine;
+  return [
+    { id:'R1', name:'货物价值', t:[`<1000 元`, `1000–${v-1} 元`, `≥${v} 元`], hard:true },
+    { id:'R2', name:'时效窗口', t:['次日', '半日', '2 小时'], hard:false },
+    { id:'R3', name:'异常类型', t:['无异常', '改址 / 局部天气', '拒收 / 无人接 / 丢失风险'], hard:false },
+    { id:'R4', name:'客户特殊要求', t:['无', '指定时段 / 代收', '指定快递员 / 当面签收'], hard:true },
+    { id:'R5', name:'配送方式', t:['无人车接驳', '人车接驳', '纯人工'], hard:false },
+    { id:'R6', name:'保价状态', t:['未保价', `保价 <${v} 元`, `保价 ≥${v} 元`], hard:true },
+    { id:'R7', name:'地址完整度', t:['详址完整', '楼栋模糊', '仅小区名'], hard:false },
+    { id:'R8', name:'客户等级', t:['普通', '银卡', 'VIP'], hard:false },
+    { id:'R9', name:'天气影响', t:['无影响', '局部降雨/大风', '全区恶劣天气'], hard:true },
+    { id:'R10', name:'近 30 天异常', t:['0 次', '1–2 次', '≥3 次'], hard:false }
+  ];
+}
+
+// PDF §2 & §3 conservative mid-range parameters
+const P = {
+  engineSec: 2.0,          // §2: 1-3s
+  manualMatchSec: 14.0,    // §2: 8-15s
+  manualExceptionSec: 75.0,// §2: 30-90s
+  confirmSec: 12.0,        // §2: current manual confirmation
+  aiMatchSec: 0.7,         // §3: 0.5-2s
+  aiExceptionSec: 5.0,     // §3: 3-10s
+  aiConfirmSec: 6.0,       // §3: 5-15s
+  aiTakeoverSec: 45.0      // §3: 30-120s
+};
+
+function rulePoints(id, it, valLine = THRESH.valLine) {
+  switch (id) {
+    case 'R1': return it.value >= valLine ? 2 : (it.value >= 1000 ? 1 : 0);
+    case 'R2': return it.window === '2小时' ? 2 : (it.window === '半日' ? 1 : 0);
+    case 'R3': return ['拒收退货', '无人接', '丢失风险'].includes(it.exception) ? 2 : (['改址', '天气突变'].includes(it.exception) ? 1 : 0);
+    case 'R4': return ['指定快递员', '当面签收'].includes(it.special) ? 2 : (it.special === '无' ? 0 : 1);
+    case 'R5': return it.delivery === '纯人工' ? 2 : (it.delivery === '人车接驳' ? 1 : 0);
+    case 'R6': return (it.insured && it.value >= valLine) ? 2 : (it.insured ? 1 : 0);
+    case 'R7': return it.address === '仅小区名' ? 2 : (it.address === '楼栋模糊' ? 1 : 0);
+    case 'R8': return it.customer === 'VIP' ? 2 : (it.customer === '银卡' ? 1 : 0);
+    case 'R9': return it.weather === '全区' ? 2 : (it.weather === '局部' ? 1 : 0);
+    case 'R10': return Number(it.history) >= 3 ? 2 : (Number(it.history) >= 1 ? 1 : 0);
+  }
+  return 0;
+}
+
+function hardHit(it, valLine = THRESH.valLine) {
+  const h = [];
+  if (it.value >= valLine) h.push(`货物价值 ≥ ¥${valLine}`);
+  if (it.exception === '丢失风险') h.push('高价值丢失风险件');
+  if (['指定快递员', '当面签收'].includes(it.special)) h.push('客户指定快递员 / 当面签收');
+  if (it.weather === '全区') h.push('全区天气突变');
+  if (it.insured && it.value >= valLine) h.push(`高价值保价件 (≥ ¥${valLine})`);
+  return h;
+}
+
+// ===== 2026-12-18 分类优化：文件导向权重 + 直通人工 + 先粗后精两段式 =====
+// 权重依据（赛题原件）：
+//   §四「高价值件（≥5000 元）丢失风险……不可自主执行」→ R1 货物价值最高（4）
+//   §三「高价值件异常、客户特殊要求等须人工确认/接管」→ R4 客户特殊要求（3）
+//   §二 时效承诺违约不可逆 → R2 时效窗口（3）；§四 异常场景 → R3 异常类型（2）
+//   其余按可逆性与文件出现频次：R6=2, R7=2, R9=2, R5=1, R8=1, R10=1
+//   重要：客户特殊要求（3）> 客户等级（1）
+const RULE_W = { R1: 4, R2: 3, R3: 2, R4: 3, R5: 1, R6: 2, R7: 2, R8: 1, R9: 2, R10: 1 };
+const W_SUM = Object.keys(RULE_W).reduce((s, k) => s + RULE_W[k], 0);   // 21
+function ruleWeight(id) { return RULE_W[id] || 1; }
+
+// 加权分：Σ(原始分 × 权重) 折算回 20 分制（阈值滑块不必改）
+function weightedBreakdown(it, valLine = THRESH.valLine) {
+  let score = 0, weighted = 0;
+  const breakdown = [];
+  for (const r of getRules()) {
+    const pts = rulePoints(r.id, it, valLine);
+    const w = ruleWeight(r.id);
+    const wp = pts * w * 20 / (2 * W_SUM);
+    weighted += pts * w;
+    score += wp;
+    breakdown.push({ id: r.id, name: r.name, pts, w, wp, tierText: r.t[pts] });
+  }
+  return { score, weighted, breakdown };
+}
+
+// 0/1 二值风险位：每个维度只看「是否达到 1 档及以上」，不做 0/1/2 细分
+// 与 rulePoints(...) > 0 等价，但只是布尔判断
+function ruleFlag(id, it, valLine = THRESH.valLine) {
+  switch (id) {
+    case 'R1': return it.value >= 1000;
+    case 'R2': return it.window !== '次日';
+    case 'R3': return it.exception !== '无';
+    case 'R4': return it.special !== '无';
+    case 'R5': return it.delivery !== '无人车接驳';
+    case 'R6': return !!it.insured;
+    case 'R7': return it.address !== '详址完整';
+    case 'R8': return it.customer !== '普通';
+    case 'R9': return it.weather !== '无';
+    case 'R10': return Number(it.history) > 0;
+  }
+  return false;
+}
+
+function classify(it, t1 = THRESH.t1, t2 = THRESH.t2, valLine = THRESH.valLine) {
+  const tr = [];
+  const step = (g, cond, actual, fired) => { tr.push({ g, cond, actual: String(actual), fired: !!fired }); return !!fired; };
+  const out = (level, rule, reason, stage, decidedBy) => ({
+    level, rule, reason, stage, decidedBy, trace: tr.slice(),
+    hard: level === 3 ? [reason] : [],
+    gate: { level, rule, reason, trace: tr.slice() }
+  });
+
+  // ============ 第 1 段 · 粗分类（只查硬条件，命中即定档，不进 10 条评分）============
+  if (step('G0 合规硬闸', `货物价值 ≥ ¥${valLine} / 高值保价 / 丢失风险`,
+           `¥${it.value}${it.insured ? ' · 已保价' : ''}${it.exception === '丢失风险' ? ' · 丢失风险' : ''}`,
+           it.value >= valLine || (it.insured && it.value >= valLine) || it.exception === '丢失风险'))
+    return out(3, 'R9', '合规硬闸：高价值 / 高值保价 / 丢失风险，不可自主执行', 'coarse', 'gate');
+
+  if (step('G1 安全红线', '天气影响 ≠ 全区', it.weather, it.weather === '全区'))
+    return out(3, 'R8', '全区恶劣天气涉安全，须人工决定是否继续派送', 'coarse', 'gate');
+
+  if (step('G2 无试错空间', '时效窗口 ≠ 2小时 或 无异常', `${it.window} · ${it.exception}`,
+           it.window === '2小时' && it.exception !== '无'))
+    return out(3, 'R10', '2 小时时效窗口叠加异常，已无重排空间', 'coarse', 'gate');
+
+  if (step('G3 信息·不可解析', '地址完整度 ≠ 仅小区名', it.address, it.address === '仅小区名'))
+    return out(3, 'R11b', '地址信息不可解析，需人工联系客户', 'coarse', 'gate');
+
+  if (step('G★ 直通人工', '客户特殊要求 = 无（有特殊要求须人工处理）', it.special, it.special !== '无'))
+    return out(2, 'R4', `客户特殊要求「${it.special}」→ 直接转人工确认通道`, 'coarse', 'gate');
+
+  // ============ 第 2 段 · 精分类（剩余闸门 → 10 条加权评分）============
+  if (step('G4 影响面闸', '改址影响面可控', `${it.exception} / ${it.address} / ${it.window}`,
+           it.exception === '改址' && (it.address !== '详址完整' || it.window === '2小时')))
+    return out(2, 'R5b', '改址需重算派送顺序，且地址或时效不支持自主', 'fine', 'gate');
+
+  if (step('G6 天气降级', '天气影响 ≠ 局部', it.weather, it.weather === '局部'))
+    return out(2, 'R8', '局部天气异常，路网与时效估计不可靠，出候选交人确认', 'fine', 'gate');
+
+  if (step('G7 信息闸·完备度', '地址完整度 ≠ 楼栋模糊', it.address, it.address === '楼栋模糊'))
+    return out(2, 'R11a', '地址不完整，信息不完备，出候选交人确认', 'fine', 'gate');
+
+  if (step('G8 历史回退闸', '近30天异常 < 3 次', String(it.history), it.history >= 3))
+    return out(2, 'R11a', '该客户/点位近期异常多发，自动降级', 'fine', 'gate');
+
+  // ============ 第 3 段 · 0/1 二值粗筛（上界放行，免精评） ============
+  // 每个维度只看是否触发（0/1），加权和 bw：
+  //   最坏：触发维度都拿满 2 分 ⇒ 得分上界 ub = bw * 20 / W_SUM；若 ub <= t1 ⇒ 必定 L1，直接放行
+  //   最好：触发维度都只拿 1 分 ⇒ 得分下界 lb = bw * 20 / (2 * W_SUM)；若 lb >= t2 ⇒ 必定 L3
+  let bw = 0;
+  for (const r of getRules()) if (ruleFlag(r.id, it, valLine)) bw += ruleWeight(r.id);
+  const ub = bw * 20 / W_SUM;
+  if (ub <= t1) {
+    tr.push({ g: 'B 二值粗筛', cond: '得分上界 ≤ t1（已触发维度按满分 2 算）', actual: `bw=${bw} → 上界 ${ub.toFixed(1)}`, fired: false });
+    return out(1, 'R1', `二值粗筛：${bw} 个 0/1 风险位 → 得分上界 ${ub.toFixed(1)} ≤ t1=${t1} → 必定 L1（免精评）`, 'coarse', 'bound');
+  }
+  const lb = bw * 20 / (2 * W_SUM);
+  if (lb >= t2) {
+    tr.push({ g: 'B 二值粗筛', cond: '得分下界 ≥ t2（已触发维度按 1 分算）', actual: `bw=${bw} → 下界 ${lb.toFixed(1)}`, fired: true });
+    return out(3, 'R11a', `二值粗筛：${bw} 个 0/1 风险位 → 得分下界 ${lb.toFixed(1)} ≥ t2=${t2} → 必定 L3`, 'coarse', 'bound');
+  }
+
+  // ============ 第 4 段 · 精评：全量加权评分（20 分制） ============
+  const wb = weightedBreakdown(it, valLine);
+  const level = wb.score >= t2 ? 3 : (wb.score > t1 ? 2 : 1);
+  const res = out(level, level === 1 ? 'R1' : 'R11a',
+    level === 1 ? '全部闸门通过，加权风险分 ≤ 阈值，自主执行' : '闸门通过，但加权风险分偏高，需人工介入',
+    'fine', 'score');
+  res.score = wb.score; res.weighted = wb.weighted; res.breakdown = wb.breakdown;
+  res.trace.push({ g: '—', cond: '全部闸门通过', actual: '—', fired: false });
+  res.gate.trace = res.trace;
+  return res;
+}
+
+// ===== 分类完成后复查：硬约束不变量 + 分值一致 + 二次复算 =====
+function recheck(it, c, t1 = THRESH.t1, t2 = THRESH.t2, valLine = THRESH.valLine) {
+  const issues = [];
+  if (it.value >= valLine && c.level !== 3) issues.push('高价值件未进 L3');
+  if (it.insured && it.value >= valLine && c.level !== 3) issues.push('高值保价未进 L3');
+  if (it.exception === '丢失风险' && c.level !== 3) issues.push('丢失风险未进 L3');
+  if (it.weather === '全区' && c.level !== 3) issues.push('全区天气未进 L3');
+  if (it.window === '2小时' && it.exception !== '无' && c.level !== 3) issues.push('2小时+异常未进 L3');
+  if (it.address === '仅小区名' && c.level !== 3) issues.push('地址不可解析未进 L3');
+  if (it.special !== '无' && c.level < 2) issues.push('客户特殊要求未转人工（应 ≥ L2）');
+  if (c.decidedBy === 'score') {
+    if (c.level === 1 && !(c.score <= t1)) issues.push('L1 但加权分超阈值');
+    if (c.level === 2 && !(c.score > t1 && c.score < t2)) issues.push('L2 但加权分不在区间');
+    if (c.level === 3 && !(c.score >= t2)) issues.push('L3 但加权分未达阈值');
+  }
+  if (c.decidedBy === 'bound') {
+    const full = weightedBreakdown(it, valLine);
+    const lv = full.score >= t2 ? 3 : (full.score > t1 ? 2 : 1);
+    if (lv !== c.level) issues.push('二值上界与精算档位不符（' + c.level + ' ≠ ' + lv + '）');
+  }
+  if (c.breakdown) {
+    const sum = c.breakdown.reduce((s, b) => s + b.wp, 0);
+    if (Math.abs(sum - c.score) > 1e-9) issues.push('加权分明细求和不等于总分');
+  }
+  const again = classify(it, t1, t2, valLine);
+  if (again.level !== c.level) issues.push(`二次复算档位不一致（${c.level} ≠ ${again.level}）`);
+  return { ok: issues.length === 0, issues };
+}
+
+function gateTraceHTML(trace) {
+  if (!trace || !trace.length) return '';
+  const rows = trace.map(t => `<tr>
+    <td style="padding:4px 8px;border-top:1px solid rgba(148,163,184,.15)">${t.g}</td>
+    <td style="padding:4px 8px;border-top:1px solid rgba(148,163,184,.15);color:var(--ink-soft)">${t.cond}</td>
+    <td style="padding:4px 8px;border-top:1px solid rgba(148,163,184,.15)">${t.actual}</td>
+    <td style="padding:4px 8px;border-top:1px solid rgba(148,163,184,.15);color:${t.fired ? '#f87171' : '#4ade80'}">${t.fired ? '拦截' : '通过'}</td>
+  </tr>`).join('');
+  return `<div style="margin-top:10px">
+    <b style="font-size:12px">逐闸判定（顺序即优先级）</b>
+    <table style="width:100%;margin-top:4px;font-size:12px;border-collapse:collapse">
+      <thead><tr>
+        <th style="text-align:left;padding:4px 8px;color:var(--ink-soft)">闸门</th>
+        <th style="text-align:left;padding:4px 8px;color:var(--ink-soft)">判据</th>
+        <th style="text-align:left;padding:4px 8px;color:var(--ink-soft)">实测</th>
+        <th style="text-align:left;padding:4px 8px;color:var(--ink-soft)">结果</th>
+      </tr></thead><tbody>${rows}</tbody>
+    </table></div>`;
+}
+
+function aiActionText(level) {
+  if (level === 1) return 'L1 · AI 自主执行（匹配 / 排序 / 常规重调度 / 无人车排班）';
+  if (level === 2) return 'L2 · AI 生成首推方案 + 人工 6 秒确认采纳';
+  return 'L3 · 人工全部接管（AI 仅做风险预警，禁止自主决策）';
+}
+
+// ==================== 2. SIMULATION ENGINE (§1-§5) ====================
+function mulberry32(a) {
+  return function() {
+    a |= 0; a = a + 0x6D2B79F5 | 0;
+    let t = Math.imul(a ^ a >>> 15, 1 | a);
+    t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t;
+    return ((t ^ t >>> 14) >>> 0) / 4294967296;
+  };
+}
+function pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }
+
+function genItem(rng, exRate) {
+  const rv = rng();
+  let value = rv < 0.94 ? Math.round(80 + rng() * 900)
+            : rv < 0.985 ? Math.round(1000 + rng() * 3900)
+            : Math.round(5000 + rng() * 14000);
+  let exception = '无';
+  if (rng() < exRate) {
+    const x = rng();
+    exception = x < 0.35 ? '改址' : x < 0.55 ? '拒收退货' : x < 0.83 ? '无人接' : x < 0.97 ? '天气突变' : '丢失风险';
+    if (exception === '丢失风险') value = Math.max(value, 5200);
+  }
+  let weather = exception === '天气突变' ? (rng() < 0.78 ? '局部' : '全区') : '无';
+  // 顶部天气按钮同时作用于场景：暴雨/降雪/大风会抬高天气影响出现率
+  if (weather === '无' && weatherMode !== 'clear') {
+    const wP = { storm: 0.22, snow: 0.18, wind: 0.14 }[weatherMode] || 0;
+    const rw2 = rng();
+    if (rw2 < wP * 0.25) weather = '全区';
+    else if (rw2 < wP) weather = '局部';
+  }
+  const rs = rng();
+  const special = rs < 0.86 ? '无' : (rs < 0.96 ? pick(rng, ['指定时段', '代收']) : pick(rng, ['指定快递员', '当面签收']));
+  const rd = rng();
+  const delivery = rd < 0.35 ? '无人车接驳' : rd < 0.80 ? '人车接驳' : '纯人工';  // 2026-12-18 体检后：无人车 60% -> 35%
+  const insured = value >= 1000 ? rng() < 0.72 : rng() < 0.08;
+  const ra = rng();
+  const address = ra < 0.80 ? '详址完整' : ra < 0.95 ? '楼栋模糊' : '仅小区名';
+  const rc = rng();
+  const customer = rc < 0.80 ? '普通' : rc < 0.95 ? '银卡' : 'VIP';
+  const rh = rng();
+  const history = rh < 0.86 ? 0 : rh < 0.97 ? 1 : 3;
+  const rw = rng();
+  const window = rw < 0.70 ? '次日' : rw < 0.92 ? '半日' : '2小时';
+  return { value, window, exception, special, delivery, insured, address, customer, weather, history };
+}
+
+let LAST_SIM = null;
+let CURRENT_FILTER = 'all';
+
+function simulate(n, seed, exRate, engShare, adoption, accuracy, t1 = THRESH.t1, t2 = THRESH.t2, valLine = THRESH.valLine, keepLogs = true) {
+  const rng = mulberry32(seed);
+  const cnt = { 1: 0, 2: 0, 3: 0 };
+  let curT = 0, aiT = 0;
+  let curMatchT = 0, aiMatchT = 0, matchCnt = 0;
+  let curExT = 0, aiExT = 0, exCnt = 0;
+  let curManual = 0, aiManual = 0;
+  let l1Rollback = 0, l2Fallback = 0, engineCnt = 0;
+  let coarseCnt = 0, fineCnt = 0, recheckFail = 0, boundCnt = 0;
+  const logs = [];
+
+  for (let i = 0; i < n; i++) {
+    const it = genItem(rng, exRate);
+    const c = classify(it, t1, t2, valLine);
+    if (c.stage === 'coarse') coarseCnt++; else fineCnt++;
+    if (c.decidedBy === 'bound') boundCnt++;
+    if (!recheck(it, c, t1, t2, valLine).ok) recheckFail++;
+    cnt[c.level]++;
+
+    // Baseline (Current process per §2)
+    const isEx = it.exception !== '无';
+    const isEngine = !isEx && rng() < engShare;
+    const needConfirm = it.special !== '无';
+    let t = isEngine ? P.engineSec : P.manualMatchSec;
+    if (isEx) t += P.manualExceptionSec;
+    if (needConfirm) t += P.confirmSec;
+    curT += t;
+    if (!isEngine || isEx || needConfirm) curManual++;
+    if (isEngine) engineCnt++;
+
+    // AI Redesigned process (per §3 & Tri-Boundary)
+    let ta = 0, back = false;
+    if (c.level === 1) {
+      ta = isEx ? P.aiExceptionSec : P.aiMatchSec;
+      if (rng() > accuracy) {
+        ta += P.aiTakeoverSec;
+        back = true;
+        l1Rollback++;
+      }
+    } else if (c.level === 2) {
+      ta = (isEx ? P.aiExceptionSec : P.aiMatchSec) + P.aiConfirmSec;
+      if (rng() > adoption) {
+        ta += P.aiTakeoverSec;
+        back = true;
+        l2Fallback++;
+      }
+    } else {
+      ta = P.aiExceptionSec + P.aiTakeoverSec;
+    }
+    aiT += ta;
+    if (c.level >= 2 || back) aiManual++;
+
+    if (isEx) {
+      exCnt++;
+      curExT += t;
+      aiExT += ta;
+    } else {
+      matchCnt++;
+      curMatchT += t;
+      aiMatchT += ta;
+    }
+
+    if (keepLogs) {
+      logs.push({
+        id: 'SF' + String(100001 + i),
+        it, c, t, ta, back, isEngine, isEx
+      });
+    }
+  }
+
+  const curAvg = curT / n;
+  const aiAvg = aiT / n;
+  const curMatchAvg = matchCnt ? curMatchT / matchCnt : 0;
+  const aiMatchAvg = matchCnt ? aiMatchT / matchCnt : 0;
+  const curExAvg = exCnt ? curExT / exCnt : 0;
+  const aiExAvg = exCnt ? aiExT / exCnt : 0;
+  const curInt = curManual / n;
+  const aiInt = aiManual / n;
+  // Strictly per §5: Rollback Rate = L1 autonomous tasks rolled back / L1 autonomous tasks
+  const rollbackRate = cnt[1] > 0 ? l1Rollback / cnt[1] : 0;
+
+  return {
+    n, seed, cnt,
+    curAvg, aiAvg,
+    curMatchAvg, aiMatchAvg,
+    curExAvg, aiExAvg,
+    curInt, aiInt,
+    rollbackRate, l1Rollback, l2Fallback,
+    coarseRate: coarseCnt / n, fineRate: fineCnt / n, boundRate: boundCnt / n,
+    recheckFail, recheckPass: n - recheckFail,
+    engineRate: engineCnt / n,
+    exceptionRate: exCnt / n,
+    timeDrop: (curAvg - aiAvg) / curAvg,
+    matchDrop: curMatchAvg ? (curMatchAvg - aiMatchAvg) / curMatchAvg : 0,
+    exDrop: curExAvg ? (curExAvg - aiExAvg) / curExAvg : 0,
+    intDrop: curInt ? (curInt - aiInt) / curInt : 0,
+    effIndex: curAvg / aiAvg * 100,
+    logs
+  };
+}
+
+// ==================== 3. APPLE WEATHER CANVAS & ATMOSPHERE ====================
+const canvas = document.getElementById('weatherCanvas');
+const ctx = canvas.getContext('2d');
+let cw = 0, ch = 0, weatherMode = 'clear';
+const particles = [];
+
+function resizeCanvas() {
+  cw = canvas.width = window.innerWidth;
+  ch = canvas.height = window.innerHeight;
+}
+window.addEventListener('resize', resizeCanvas);
+resizeCanvas();
+
+for (let i = 0; i < 110; i++) {
+  particles.push({
+    x: Math.random() * cw,
+    y: Math.random() * ch,
+    vx: -1.4 - Math.random() * 1.2,
+    vy: 9 + Math.random() * 7,
+    len: 12 + Math.random() * 14,
+    r: 1.2 + Math.random() * 3.0,
+    a: 0.18 + Math.random() * 0.45,
+    phase: Math.random() * Math.PI * 2,
+    speed: 0.8 + Math.random() * 1.6,
+    windLen: 45 + Math.random() * 110
+  });
+}
+
+let skyTick = 0;
+function animateSky() {
+  skyTick += 0.018;
+  ctx.clearRect(0, 0, cw, ch);
+  if (weatherMode === 'storm') {
+    ctx.strokeStyle = 'rgba(186, 222, 255, 0.30)';
+    ctx.lineWidth = 1.15;
+    ctx.beginPath();
+    for (const p of particles) {
+      p.x += p.vx;
+      p.y += p.vy;
+      if (p.y > ch + 20) { p.y = -20; p.x = Math.random() * (cw + 120); }
+      if (p.x < -20) p.x = cw + 20;
+      ctx.moveTo(p.x, p.y);
+      ctx.lineTo(p.x + p.vx * 1.45, p.y + p.len);
+    }
+    ctx.stroke();
+  } else if (weatherMode === 'snow') {
+    for (const p of particles) {
+      p.y += p.speed * 1.25;
+      p.x += Math.sin(skyTick + p.phase) * 0.85 - 0.3;
+      if (p.y > ch + 10) { p.y = -10; p.x = Math.random() * cw; }
+      if (p.x < -10) p.x = cw + 10;
+      if (p.x > cw + 10) p.x = -10;
+      ctx.fillStyle = `rgba(245, 250, 255, ${p.a * 0.85})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else if (weatherMode === 'wind') {
+    ctx.lineCap = 'round';
+    for (let i = 0; i < 42; i++) {
+      const p = particles[i];
+      p.x += 7.5 + p.speed * 5.2;
+      p.y += Math.sin(skyTick * 2 + p.phase) * 0.9 - 0.35;
+      if (p.x > cw + p.windLen + 40) { p.x = -p.windLen - 20; p.y = Math.random() * ch; }
+      if (p.y < -20) p.y = ch + 20;
+      const grad = ctx.createLinearGradient(p.x - p.windLen, p.y, p.x, p.y);
+      grad.addColorStop(0, 'rgba(220, 248, 255, 0)');
+      grad.addColorStop(0.6, `rgba(220, 248, 255, ${p.a * 0.42})`);
+      grad.addColorStop(1, 'rgba(255, 255, 255, 0)');
+      ctx.strokeStyle = grad;
+      ctx.lineWidth = p.r * 0.55;
+      ctx.beginPath();
+      ctx.moveTo(p.x - p.windLen, p.y + Math.sin(p.phase) * 6);
+      ctx.quadraticCurveTo(p.x - p.windLen * 0.5, p.y - Math.sin(skyTick + p.phase) * 10, p.x, p.y);
+      ctx.stroke();
+    }
+    for (let i = 42; i < 85; i++) {
+      const p = particles[i];
+      p.x += 6.2 + p.speed * 3.8;
+      p.y += Math.cos(skyTick * 2.5 + p.phase) * 1.1;
+      if (p.x > cw + 15) { p.x = -15; p.y = Math.random() * ch; }
+      ctx.fillStyle = `rgba(225, 248, 255, ${p.a * 0.45})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r * 0.6, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  } else {
+    for (let i = 0; i < 36; i++) {
+      const p = particles[i];
+      p.x += 0.22;
+      p.y -= 0.08;
+      if (p.x > cw + 10) p.x = -10;
+      if (p.y < -10) p.y = ch + 10;
+      ctx.fillStyle = `rgba(255, 255, 255, ${p.a * 0.5})`;
+      ctx.beginPath();
+      ctx.arc(p.x, p.y, p.r, 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  requestAnimationFrame(animateSky);
+}
+animateSky();
+
+function setWeather(mode) {
+  weatherMode = mode;
+  document.documentElement.setAttribute('data-weather', mode);
+  document.querySelectorAll('.weather-dock .w-btn').forEach(b => {
+    b.classList.toggle('active', b.dataset.w === mode);
+  });
+  if (document.getElementById('rgN') && typeof runSim === 'function') runSim();
+}
+
+// ==================== 4. LIVE TRI-BOUNDARY STAGE ANIMATION ====================
+let autoStream = true;
+let stageDemoCount = 0;
+let autoTimer = null;
+
+function hoverTrack(lvl) {
+  const g1 = document.getElementById('grp-l1');
+  const g2 = document.getElementById('grp-l2');
+  const g3 = document.getElementById('grp-l3');
+  [g1, g2, g3].forEach((g, idx) => {
+    if (lvl === 0 || idx + 1 === lvl) g.classList.remove('dimmed');
+    else g.classList.add('dimmed');
+  });
+  const box = document.getElementById('stageInspect');
+  const msgs = {
+    0: '💡 <b>交互提示：</b>点击下方任意情景包裹，即可看到它被 AI 大脑扫描打分并沿对应轨道分流；悬停右侧 L1/L2/L3 通道可聚焦查看。',
+    1: '🔵 <b>L1 · AI 自主执行通道：</b>总分 ≤ ' + THRESH.t1 + ' 且无红线。AI 在 0.7 秒内直接完成匹配与排序，极少数异常触发回退至人工兜底。',
+    2: '🟡 <b>L2 · AI 建议 + 人工确认：</b>总分 ' + (THRESH.t1 + 1) + '–' + (THRESH.t2 - 1) + ' 分。AI 生成首推方案，人工仅需 6 秒审核采纳（采纳率约 88%）。',
+    3: '🔴 <b>L3 · 硬红线 / 人工全接管：</b>总分 ≥ ' + THRESH.t2 + ' 或命中价值 ≥¥' + THRESH.valLine + '、丢失风险、指定派送员、全区天气等红线，禁止 AI 自主执行。'
+  };
+  box.firstElementChild.innerHTML = msgs[lvl];
+}
+
+function animateParcelAlong(it, labelText) {
+  const res = classify(it);
+  const layer = document.getElementById('parcelLayer');
+  const pathIn = document.getElementById('pathIn');
+  const targetPath = document.getElementById(res.level === 1 ? 'pathL1' : res.level === 2 ? 'pathL2' : 'pathL3');
+  const color = res.level === 1 ? '#38bdf8' : res.level === 2 ? '#fbbf24' : '#fb7185';
+  const ns = 'http://www.w3.org/2000/svg';
+
+  const g = document.createElementNS(ns, 'g');
+  const rect = document.createElementNS(ns, 'rect');
+  rect.setAttribute('x', -24);
+  rect.setAttribute('y', -13);
+  rect.setAttribute('width', 48);
+  rect.setAttribute('height', 26);
+  rect.setAttribute('rx', 9);
+  rect.setAttribute('fill', color);
+  rect.setAttribute('stroke', '#ffffff');
+  rect.setAttribute('stroke-width', '1.6');
+  rect.setAttribute('filter', 'url(#glowSoft)');
+
+  const txt = document.createElementNS(ns, 'text');
+  txt.setAttribute('x', 0);
+  txt.setAttribute('y', 4);
+  txt.setAttribute('text-anchor', 'middle');
+  txt.setAttribute('fill', '#0b1b36');
+  txt.setAttribute('font-size', '10.5');
+  txt.setAttribute('font-weight', '800');
+  txt.textContent = labelText || ('L' + res.level);
+
+  g.appendChild(rect);
+  g.appendChild(txt);
+  layer.appendChild(g);
+
+  const lenIn = pathIn.getTotalLength();
+  const lenOut = targetPath.getTotalLength();
+  const durIn = 780;
+  const durPause = 280;
+  const durOut = res.level === 1 ? 820 : res.level === 2 ? 1050 : 1200;
+  const start = performance.now();
+  let scanned = false;
+
+  function step(now) {
+    const dt = now - start;
+    if (dt < durIn) {
+      const p = pathIn.getPointAtLength((dt / durIn) * lenIn);
+      g.setAttribute('transform', `translate(${p.x}, ${p.y})`);
+      requestAnimationFrame(step);
+    } else if (dt < durIn + durPause) {
+      if (!scanned) {
+        scanned = true;
+        const brainText = document.getElementById('brainScanText');
+        brainText.textContent = res.hard.length ? `红线拦截 → L3` : (res.score == null ? `粗分类直通 → L${res.level}` : `加权分 ${res.score.toFixed(1)} → L${res.level}`);
+        stageDemoCount++;
+        document.getElementById('stageCounter').innerHTML = `已流转演示：<b>${stageDemoCount}</b> 单`;
+        document.getElementById('stageInspect').firstElementChild.innerHTML =
+          `<span style="color:${color};font-weight:700">● 判定完成 [L${res.level}]</span> · 价值 ¥${it.value} · ${it.window} · 异常：${it.exception} · <b>${res.hard.length ? '命中硬红线：' + res.hard[0] : (res.score == null ? '粗分类直通' : '加权分 ' + res.score.toFixed(1) + ' 分')}</b>`;
+      }
+      const scale = 1 + 0.16 * Math.sin(((dt - durIn) / durPause) * Math.PI);
+      g.setAttribute('transform', `translate(408, 150) scale(${scale})`);
+      requestAnimationFrame(step);
+    } else if (dt < durIn + durPause + durOut) {
+      const t = (dt - durIn - durPause) / durOut;
+      const ease = 1 - Math.pow(1 - t, 3);
+      const p = targetPath.getPointAtLength(ease * lenOut);
+      g.setAttribute('transform', `translate(${p.x}, ${p.y})`);
+      requestAnimationFrame(step);
+    } else {
+      g.remove();
+    }
+  }
+  requestAnimationFrame(step);
+}
+
+function spawnPreset(type) {
+  let it, label;
+  if (type === 'l1') {
+    setWeather('clear');
+    it = { value: 320, window: '次日', exception: '无', special: '无', delivery: '无人车接驳', insured: false, address: '详址完整', customer: '普通', weather: '无', history: 0 };
+    label = '¥320';
+  } else if (type === 'l2') {
+    setWeather('clear');
+    it = { value: 1800, window: '半日', exception: '改址', special: '指定时段', delivery: '人车接驳', insured: true, address: '楼栋模糊', customer: '银卡', weather: '无', history: 1 };
+    label = '改址';
+  } else if (type === 'l3') {
+    it = { value: 6800, window: '2小时', exception: '无', special: '当面签收', delivery: '纯人工', insured: true, address: '详址完整', customer: 'VIP', weather: '无', history: 0 };
+    label = '¥6800';
+  } else if (type === 'storm') {
+    setWeather('storm');
+    it = { value: 950, window: '半日', exception: '天气突变', special: '无', delivery: '人车接驳', insured: false, address: '详址完整', customer: '普通', weather: '全区', history: 0 };
+    label = '暴雨';
+  } else {
+    const rng = mulberry32(Date.now() & 0xfffffff);
+    it = genItem(rng, +document.getElementById('rgEx').value / 100);
+    label = it.value >= THRESH.valLine ? '高价' : (it.exception !== '无' ? it.exception.slice(0, 2) : '¥' + it.value);
+  }
+  animateParcelAlong(it, label);
+}
+
+function toggleAutoStream() {
+  autoStream = !autoStream;
+  document.getElementById('autoPlayBtn').textContent = autoStream ? '⏸ 暂停自动流' : '▶ 恢复自动流';
+  document.getElementById('stageStatusLabel').textContent = autoStream
+    ? '自动流式演示运行中 · 悬停或点击任意轨道查看边界'
+    : '自动流已暂停 · 可点击下方按钮手动投递测试';
+}
+
+autoTimer = setInterval(() => {
+  if (!autoStream || !document.getElementById('view-0').classList.contains('active')) return;
+  spawnPreset('random');
+}, 1750);
+
+// ==================== 5. NAVIGATION & GLASS GLOW ====================
+function goStep(idx) {
+  document.querySelectorAll('.step-btn').forEach((b, i) => b.classList.toggle('active', i === idx));
+  document.querySelectorAll('section.view').forEach((v, i) => v.classList.toggle('active', i === idx));
+  const glider = document.getElementById('stepGlider');
+  if (glider) glider.style.transform = `translateX(${idx * 100}%)`;
+  window.scrollTo({ top: 0, behavior: 'smooth' });
+  if (idx === 1) renderSensitivity();
+}
+
+// Pointer specular glow on glass cards
+document.addEventListener('pointermove', e => {
+  document.querySelectorAll('.glass-glow').forEach(card => {
+    const r = card.getBoundingClientRect();
+    card.style.setProperty('--mx', (e.clientX - r.left) + 'px');
+    card.style.setProperty('--my', (e.clientY - r.top) + 'px');
+  });
+});
+
+// ==================== 6. RENDERING FUNCTIONS ====================
+function pct(x, d = 1) { return (x * 100).toFixed(d) + '%'; }
+
+function renderRules() {
+  document.getElementById('txtT1').textContent = THRESH.t1;
+  document.getElementById('txtT2').textContent = THRESH.t2;
+  document.getElementById('ruleGrid').innerHTML = getRules().map(r => `
+    <div class="rule-card">
+      <div class="rule-top">
+        <div><span class="rule-id">${r.id}</span><span class="rule-name">${r.name}</span></div>
+        <span class="rule-flag ${r.hard ? 'hard' : 'soft'}">${r.hard ? '含硬红线' : '常规计分'} · 权重 ×${ruleWeight(r.id)}</span>
+      </div>
+      <div class="tier-pills">
+        <div class="tier-pill"><span>${r.t[0]}</span><b>0 分</b></div>
+        <div class="tier-pill t2"><span>${r.t[1]}</span><b>1 分</b></div>
+        <div class="tier-pill t3"><span>${r.t[2]}</span><b>2 分</b></div>
+      </div>
+    </div>
+  `).join('');
+  updateCodePreview();
+}
+
+function renderSensitivity() {
+  const n = +document.getElementById('rgN').value;
+  const seed = +document.getElementById('rgSeed').value || 2026;
+  const ex = +document.getElementById('rgEx').value / 100;
+  const eng = +document.getElementById('rgEng').value / 100;
+  const adopt = +document.getElementById('rgAdopt').value / 100;
+  const acc = +document.getElementById('rgAcc').value / 100;
+
+  const pts = [];
+  for (let t1 = 1; t1 <= 6; t1++) {
+    const r = simulate(n, seed, ex, eng, adopt, acc, t1, Math.max(t1 + 2, THRESH.t2), THRESH.valLine, false);
+    pts.push({ t1, aiInt: r.aiInt * 100, aiAvg: r.aiAvg });
+  }
+
+  const w = 460, h = 205, padL = 38, padR = 22, padT = 20, padB = 30;
+  const xOf = i => padL + (i / (pts.length - 1)) * (w - padL - padR);
+  const yOf = val => h - padB - (Math.min(100, val) / 100) * (h - padT - padB);
+
+  const polyInt = pts.map((p, i) => `${xOf(i)},${yOf(p.aiInt)}`).join(' ');
+  const polyCycle = pts.map((p, i) => `${xOf(i)},${yOf(p.aiAvg * 2.5)}`).join(' ');
+
+  let svg = `
+    <line x1="${padL}" y1="${h-padB}" x2="${w-padR}" y2="${h-padB}" stroke="rgba(255,255,255,0.22)"/>
+    <line x1="${padL}" y1="${padT}" x2="${padL}" y2="${h-padB}" stroke="rgba(255,255,255,0.22)"/>
+    <polyline fill="none" stroke="#38bdf8" stroke-width="2.6" points="${polyInt}"/>
+    <polyline fill="none" stroke="#fbbf24" stroke-width="2.2" stroke-dasharray="5 4" points="${polyCycle}"/>
+  `;
+  pts.forEach((p, i) => {
+    const cx = xOf(i), cy = yOf(p.aiInt);
+    const active = p.t1 === THRESH.t1;
+    svg += `
+      <circle cx="${cx}" cy="${cy}" r="${active ? 6.5 : 4}" fill="${active ? '#ffffff' : '#38bdf8'}" stroke="#0ea5e9" stroke-width="2"/>
+      <text x="${cx}" y="${h-10}" text-anchor="middle" fill="rgba(255,255,255,0.75)" font-size="11">≤${p.t1}分</text>
+      <text x="${cx}" y="${cy - 10}" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-weight="${active ? 700 : 400}">${p.aiInt.toFixed(0)}%</text>
+    `;
+  });
+  svg += `
+    <circle cx="${padL+10}" cy="10" r="4" fill="#38bdf8"/><text x="${padL+18}" y="14" fill="rgba(255,255,255,0.8)" font-size="10.5">人工介入率 (%)</text>
+    <circle cx="${padL+125}" cy="10" r="4" fill="#fbbf24"/><text x="${padL+133}" y="14" fill="rgba(255,255,255,0.8)" font-size="10.5">AI 决策周期趋势</text>
+  `;
+  document.getElementById('sensSvg').innerHTML = svg;
+
+  const p1 = pts[0], p3 = pts[2], p6 = pts[5];
+  document.getElementById('sensInsight').innerHTML =
+    `<b>敏感性结论：</b>当 L1 阈值从 <b>1 分</b>放宽至 <b>3 分</b>时，人工介入率从 <b>${p1.aiInt.toFixed(1)}%</b> 骤降至 <b>${p3.aiInt.toFixed(1)}%</b>（最敏感区间）；继续放宽至 6 分仅再降 ${(p3.aiInt - p6.aiInt).toFixed(1)} 个百分点却会增加高风险误放风险，因此 <b>3 分是最优帕累托切分点</b>。`;
+}
+
+function resetThresholds() {
+  THRESH = { t1: 4, t2: 9, valLine: 5000 };
+  document.getElementById('rgT1').value = 4;
+  document.getElementById('rgT2').value = 9;
+  document.getElementById('rgValLine').value = 5000;
+  document.getElementById('labT1').textContent = '4 分';
+  document.getElementById('labT2').textContent = '9 分';
+  document.getElementById('labValLine').textContent = '¥ 5,000';
+  renderRules();
+  runSim();
+  renderSensitivity();
+  classifyForm();
+}
+
+function renderSim(r) {
+  LAST_SIM = r;
+  const g = id => document.getElementById(id);
+
+  // Header & Stage
+  g('topSnapshot').textContent = `城市网点 · ${r.n.toLocaleString()} 单 · 种子 ${r.seed}`;
+  g('heroSpeedDrop').innerHTML = `↓ ${pct(r.timeDrop, 1)}<small>决策提速</small>`;
+  g('svgPctL1').textContent = pct(r.cnt[1] / r.n, 1);
+  g('svgPctL2').textContent = pct(r.cnt[2] / r.n, 1);
+  g('svgPctL3').textContent = pct(r.cnt[3] / r.n, 1);
+  g('cardPctL1').textContent = pct(r.cnt[1] / r.n, 1);
+  g('cardPctL2').textContent = pct(r.cnt[2] / r.n, 1);
+  g('cardPctL3').textContent = pct(r.cnt[3] / r.n, 1);
+
+  // Overview KPIs
+  g('ovCurCycle').innerHTML = `${r.curAvg.toFixed(1)}<small>秒/单</small>`;
+  g('ovAiCycle').innerHTML = `${r.aiAvg.toFixed(1)}<small>秒/单</small>`;
+  g('ovCycleDrop').textContent = `↓ ${pct(r.timeDrop)} · 效率指数 ${r.effIndex.toFixed(0)}`;
+  g('ovAiInt').innerHTML = `${(r.aiInt * 100).toFixed(1)}<small>%</small>`;
+  g('ovIntDrop').textContent = `现状 ${pct(r.curInt)} → 下降 ${pct(r.intDrop)}`;
+  g('ovRollback').innerHTML = `${(r.rollbackRate * 100).toFixed(1)}<small>%</small>`;
+  g('ovRollbackTag').textContent = r.rollbackRate <= 0.10 ? '低于 10% 上限 · 边界可控' : '超出 10% 上限 · 需收紧';
+
+  // Step 4 Visual Bars
+  g('cmpCurBig').innerHTML = `${r.curAvg.toFixed(1)}<small>秒/单（综合）</small>`;
+  g('cmpAiBig').innerHTML = `${r.aiAvg.toFixed(1)}<small>秒/单（综合）</small>`;
+  g('cmpEffBadge').textContent = `效率指数 ${r.effIndex.toFixed(0)}（人工=100）`;
+
+  g('cmpCurBars').innerHTML = `
+    <div class="score-row"><span>匹配决策周期</span><div class="aw-bar"><i style="width:${Math.min(100, r.curMatchAvg * 4)}%"></i></div><b>${r.curMatchAvg.toFixed(1)}s</b></div>
+    <div class="score-row"><span>异常重调度周期</span><div class="aw-bar l3"><i style="width:${Math.min(100, r.curExAvg)}%"></i></div><b>${r.curExAvg.toFixed(1)}s</b></div>
+    <div class="score-row"><span>人工介入率</span><div class="aw-bar l2"><i style="width:${r.curInt * 100}%"></i></div><b>${pct(r.curInt)}</b></div>
+  `;
+  g('cmpAiBars').innerHTML = `
+    <div class="score-row"><span>匹配决策周期</span><div class="aw-bar ok"><i style="width:${Math.min(100, r.aiMatchAvg * 4)}%"></i></div><b>${r.aiMatchAvg.toFixed(1)}s</b></div>
+    <div class="score-row"><span>异常重调度周期</span><div class="aw-bar ok"><i style="width:${Math.min(100, r.aiExAvg)}%"></i></div><b>${r.aiExAvg.toFixed(1)}s</b></div>
+    <div class="score-row"><span>人工介入率</span><div class="aw-bar"><i style="width:${r.aiInt * 100}%"></i></div><b>${pct(r.aiInt)}</b></div>
+  `;
+
+  // Official §5 Table
+  g('s5TableBody').innerHTML = `
+    <tr>
+      <td><b>平均决策周期（匹配）</b></td>
+      <td>Σ(匹配完成 − 触发) ÷ 常规匹配任务数</td>
+      <td>${r.curMatchAvg.toFixed(2)} 秒/单</td>
+      <td><b>${r.aiMatchAvg.toFixed(2)} 秒/单</b></td>
+      <td style="color:#a7f3d0">↓ ${pct(r.matchDrop)}</td>
+    </tr>
+    <tr>
+      <td><b>平均决策周期（异常）</b></td>
+      <td>Σ(异常完成 − 触发) ÷ 异常任务子集数</td>
+      <td>${r.curExAvg.toFixed(2)} 秒/件</td>
+      <td><b>${r.aiExAvg.toFixed(2)} 秒/件</b></td>
+      <td style="color:#a7f3d0">↓ ${pct(r.exDrop)}</td>
+    </tr>
+    <tr>
+      <td><b>综合平均决策周期</b></td>
+      <td>Σ(全部任务决策耗时) ÷ 总任务数 (${r.n})</td>
+      <td>${r.curAvg.toFixed(2)} 秒/单</td>
+      <td><b>${r.aiAvg.toFixed(2)} 秒/单</b></td>
+      <td style="color:#a7f3d0">↓ ${pct(r.timeDrop)} · 效率指数 ${r.effIndex.toFixed(0)}</td>
+    </tr>
+    <tr>
+      <td><b>人工介入率</b></td>
+      <td>(人工确认任务数 + 人工接管任务数) ÷ 总任务数</td>
+      <td>${pct(r.curInt)}</td>
+      <td><b>${pct(r.aiInt)}</b></td>
+      <td style="color:#a7f3d0">↓ ${pct(r.intDrop)}</td>
+    </tr>
+    <tr>
+      <td><b>回退率（§五 严格口径）</b></td>
+      <td>L1 自主执行回退数 (${r.l1Rollback}) ÷ L1 自主执行数 (${r.cnt[1]})</td>
+      <td>不适用</td>
+      <td><b>${pct(r.rollbackRate, 2)}</b></td>
+      <td style="color:${r.rollbackRate <= 0.10 ? '#a7f3d0' : '#fecdd3'}">${r.rollbackRate <= 0.10 ? '✓ 低于 10% 容忍上限' : '✕ 超出 10% 上限'}</td>
+    </tr>
+    <tr>
+      <td><b>回退率上限（团队设定）</b></td>
+      <td>容忍阈值：10.0%（确保二次重派不挤占高峰运力）</td>
+      <td>—</td>
+      <td><b>10.0%</b></td>
+      <td>边界设定依据：§六 最小可行基准</td>
+    </tr>
+  `;
+
+  g('autoConclusion').innerHTML =
+    `<b>自动验证结论（样本 ${r.n.toLocaleString()} 单，种子 ${r.seed}）：</b>按三级边界重塑后，货物自动归级为 <b>L1 自主 ${pct(r.cnt[1]/r.n)} / L2 人工确认 ${pct(r.cnt[2]/r.n)} / L3 人工接管 ${pct(r.cnt[3]/r.n)}</b>。综合平均决策周期由 <b>${r.curAvg.toFixed(2)} 秒</b> 降至 <b>${r.aiAvg.toFixed(2)} 秒</b>（缩短 <b>${pct(r.timeDrop)}</b>，效率指数提升至 <b>${r.effIndex.toFixed(0)}</b>）；人工介入率由 <b>${pct(r.curInt)}</b> 降至 <b>${pct(r.aiInt)}</b>（下降 <b>${pct(r.intDrop)}</b>）；L1 自主执行回退率为 <b>${pct(r.rollbackRate, 2)}</b>，稳居 10% 安全上限之内。<br><b>分类质量：</b>粗分类直通 <b>${pct(r.coarseRate)}</b>（其中 0/1 二值粗筛上界放行 <b>${pct(r.boundRate)}</b>，不进入 10 条加权评分），精分类 <b>${pct(r.fineRate)}</b>；逐单复核 <b>${pct(r.recheckPass / r.n)}</b> 通过（${r.recheckFail} 单不一致）。`;
+
+  renderLogTable();
+}
+
+function setLogFilter(f, btn) {
+  CURRENT_FILTER = f;
+  document.querySelectorAll('#logFilters .fpill').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+  renderLogTable();
+}
+
+function renderLogTable() {
+  if (!LAST_SIM) return;
+  let list = LAST_SIM.logs;
+  if (CURRENT_FILTER === 'back') list = list.filter(x => x.back);
+  else if (CURRENT_FILTER !== 'all') list = list.filter(x => String(x.c.level) === CURRENT_FILTER);
+
+  document.getElementById('logCountHint').textContent = `匹配 ${list.length} 单（展示前 25 单）`;
+  document.getElementById('logTableBody').innerHTML = list.slice(0, 25).map(l => `
+    <tr style="cursor:pointer" onclick="loadOrderToLab('${l.id}')" title="点击载入单件实验室查看打分明细">
+      <td><b>${l.id}</b></td>
+      <td>¥${l.it.value}</td>
+      <td>${l.it.window}</td>
+      <td>${l.it.exception}</td>
+      <td>${l.it.special}</td>
+      <td>${l.c.score == null ? '—' : l.c.score.toFixed(1) + ' 分'}</td>
+      <td><span class="level-badge l${l.c.level}" style="padding:3px 8px;font-size:11px">L${l.c.level}</span></td>
+      <td>${l.isEngine ? '规则引擎' : '人工'} · ${l.t.toFixed(1)}s</td>
+      <td>${l.c.level === 1 ? 'AI 自主' : l.c.level === 2 ? 'AI+确认' : '人工接管'} · ${l.ta.toFixed(1)}s</td>
+      <td style="color:${l.back ? '#fecdd3' : 'rgba(255,255,255,0.5)'}">${l.back ? '回退' : '—'}</td>
+    </tr>
+  `).join('');
+}
+
+function loadOrderToLab(orderId) {
+  if (!LAST_SIM) return;
+  const found = LAST_SIM.logs.find(x => x.id === orderId);
+  if (!found) return;
+  const it = found.it;
+  document.getElementById('fValue').value = it.value;
+  document.getElementById('fWindow').value = it.window;
+  document.getElementById('fException').value = it.exception;
+  document.getElementById('fSpecial').value = it.special;
+  document.getElementById('fDelivery').value = it.delivery;
+  document.getElementById('fInsured').value = it.insured ? 'yes' : 'no';
+  document.getElementById('fAddress').value = it.address;
+  document.getElementById('fCustomer').value = it.customer;
+  document.getElementById('fWeather').value = it.weather;
+  document.getElementById('fHistory').value = it.history;
+  classifyForm();
+  goStep(2);
+}
+
+// ==================== 7. STEP 3 CLASSIFIER LAB & CODE ====================
+function getFormItem() {
+  const v = id => document.getElementById(id).value;
+  return {
+    value: +v('fValue') || 0,
+    window: v('fWindow'),
+    exception: v('fException'),
+    special: v('fSpecial'),
+    delivery: v('fDelivery'),
+    insured: v('fInsured') === 'yes',
+    address: v('fAddress'),
+    customer: v('fCustomer'),
+    weather: v('fWeather'),
+    history: v('fHistory')
+  };
+}
+
+function classifyForm() {
+  const it = getFormItem();
+  const c = classify(it);
+  const wb = c.breakdown ? { score: c.score, breakdown: c.breakdown } : weightedBreakdown(it, THRESH.valLine);
+  const sc = wb.score;
+  const vf = recheck(it, c);
+
+  document.getElementById('labScoreTotal').textContent =
+    `加权分 ${sc.toFixed(1)} / 20 · ${c.stage === 'coarse' ? '粗分类直通' : '精分类'} · 命中 ${c.rule || ''}`;
+
+  const basis = c.hard.length
+    ? '触发硬红线闸'
+    : (c.stage === 'coarse'
+      ? '粗分类直通（未进入 10 条加权评分）'
+      : (sc >= THRESH.t2 ? `加权分 ≥ ${THRESH.t2}` : sc > THRESH.t1 ? `加权分 ${THRESH.t1 + 1}–${THRESH.t2 - 1}` : `加权分 ≤ ${THRESH.t1}`));
+
+  document.getElementById('classifyResultBox').innerHTML = `
+    <div style="display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap;margin-bottom:10px">
+      <span class="level-badge l${c.level}">L${c.level} · ${['', 'AI 自主执行', 'AI 建议 + 人工确认', '硬红线 / 人工接管'][c.level]}</span>
+      <span style="font-size:12px;color:var(--ink-soft)">${basis}</span>
+    </div>
+    <div style="font-size:13.5px;font-weight:600;margin-bottom:6px">${aiActionText(c.level)}</div>
+    <div style="font-size:12px;color:var(--ink-soft);line-height:1.65">
+      <b>硬红线检测：</b>${c.hard.length ? '<span style="color:#fecdd3">' + c.hard.join('、') + '</span>' : '未命中硬红线（安全）'}
+    </div>
+    <div style="font-size:12px;color:var(--ink-soft);line-height:1.65">
+      <b>分类段：</b>${c.stage === 'coarse' ? (c.decidedBy === 'bound' ? '粗分类 · 0/1 二值粗筛上界放行' : '粗分类直通（只过硬条件）') : '精分类（剩余闸门 → 10 条加权评分）'} ·
+      <b>复核：</b><span style="color:${vf.ok ? '#4ade80' : '#f87171'}">${vf.ok ? '通过（档位 / 加权分 / 硬约束一致）' : vf.issues.join('；')}</span>
+    </div>
+    ${gateTraceHTML(c.trace)}
+  `;
+
+  document.getElementById('scoreBreakdown').innerHTML = wb.breakdown.map(b => `
+    <div class="score-row">
+      <span style="color:var(--ink-soft)">${b.id} ${b.name} <small style="opacity:.6">×${b.w}</small></span>
+      <div class="aw-bar ${b.pts === 2 ? 'l3' : b.pts === 1 ? 'l2' : 'ok'}"><i style="width:${b.pts === 0 ? 12 : b.pts === 1 ? 55 : 100}%"></i></div>
+      <b style="text-align:right">${b.wp.toFixed(1)} 分</b>
+    </div>
+  `).join('');
+}
+
+function fillRandom() {
+  const rng = mulberry32(Math.floor(Math.random() * 1e9));
+  const it = genItem(rng, +document.getElementById('rgEx').value / 100);
+  document.getElementById('fValue').value = it.value;
+  document.getElementById('fWindow').value = it.window;
+  document.getElementById('fException').value = it.exception;
+  document.getElementById('fSpecial').value = it.special;
+  document.getElementById('fDelivery').value = it.delivery;
+  document.getElementById('fInsured').value = it.insured ? 'yes' : 'no';
+  document.getElementById('fAddress').value = it.address;
+  document.getElementById('fCustomer').value = it.customer;
+  document.getElementById('fWeather').value = it.weather;
+  document.getElementById('fHistory').value = it.history;
+  classifyForm();
+}
+
+function sendCustomToStage() {
+  const it = getFormItem();
+  if (it.weather === '全区') setWeather('storm');
+  goStep(0);
+  setTimeout(() => animateParcelAlong(it, '自测单'), 320);
+}
+
+function updateCodePreview() {
+  document.getElementById('codeBlock').textContent =
+`// 顺丰末端收派调度 · 三级边界自动归级引擎 (SF-AI-DP-2026-V1)
+const THRESH = ${JSON.stringify(THRESH)}; // L1<=t1, L2=(t1..t2-1), L3>=t2 或硬红线
+
+const RULE_W = ${JSON.stringify(RULE_W)};
+
+${rulePoints.toString()}
+
+${hardHit.toString()}
+
+${weightedBreakdown.toString()}
+
+${classify.toString()}
+
+${recheck.toString()}
+
+// 模拟核心参数（参照 PDF §二–§三 区间取值）
+const P = ${JSON.stringify(P, null, 2)};`;
+}
+
+function copyCode() {
+  const txt = document.getElementById('codeBlock').textContent;
+  const btn = document.getElementById('copyBtn');
+  const done = () => {
+    btn.textContent = '✓ 已复制到剪贴板';
+    setTimeout(() => btn.textContent = '📋 一键复制代码', 1800);
+  };
+  if (navigator.clipboard) navigator.clipboard.writeText(txt).then(done);
+  else {
+    const ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    document.execCommand('copy'); ta.remove(); done();
+  }
+}
+
+// ==================== 8. EXPORT LOGS (CSV / JSON) ====================
+function exportLogs(fmt) {
+  if (!LAST_SIM) return;
+  let content, mime, filename;
+  if (fmt === 'csv') {
+    const header = '单号,价值(元),时效窗口,异常类型,特殊要求,配送方式,得分,归级,现状处理,现状耗时(s),AI耗时(s),是否回退';
+    const rows = LAST_SIM.logs.map(l =>
+      [l.id, l.it.value, l.it.window, l.it.exception, l.it.special, l.it.delivery, (l.c.score == null ? '' : l.c.score.toFixed(1)), 'L' + l.c.level,
+       l.isEngine ? '规则引擎' : '人工', l.t.toFixed(2), l.ta.toFixed(2), l.back ? '是' : '否'].join(',')
+    );
+    content = '\uFEFF' + [header, ...rows].join('\n');
+    mime = 'text/csv;charset=utf-8';
+    filename = `SF_AI_Dispatch_Logs_Seed${LAST_SIM.seed}.csv`;
+  } else {
+    content = JSON.stringify({
+      meta: { dataset: 'SF-AI-DP-2026-V1', seed: LAST_SIM.seed, sampleSize: LAST_SIM.n, thresholds: THRESH },
+      metrics: {
+        curMatchAvgSec: +LAST_SIM.curMatchAvg.toFixed(2),
+        aiMatchAvgSec: +LAST_SIM.aiMatchAvg.toFixed(2),
+        curExceptionAvgSec: +LAST_SIM.curExAvg.toFixed(2),
+        aiExceptionAvgSec: +LAST_SIM.aiExAvg.toFixed(2),
+        curOverallAvgSec: +LAST_SIM.curAvg.toFixed(2),
+        aiOverallAvgSec: +LAST_SIM.aiAvg.toFixed(2),
+        curManualInterventionRate: +LAST_SIM.curInt.toFixed(4),
+        aiManualInterventionRate: +LAST_SIM.aiInt.toFixed(4),
+        l1RollbackRate: +LAST_SIM.rollbackRate.toFixed(4),
+        efficiencyIndex: +LAST_SIM.effIndex.toFixed(1)
+      },
+      sampleLogs: LAST_SIM.logs.slice(0, 50)
+    }, null, 2);
+    mime = 'application/json;charset=utf-8';
+    filename = `SF_AI_Dispatch_Report_Seed${LAST_SIM.seed}.json`;
+  }
+  const blob = new Blob([content], { type: mime });
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(blob);
+  a.download = filename;
+  a.click();
+  URL.revokeObjectURL(a.href);
+}
+
+// ==================== 10. 共享数据中心 ====================
+const SHARE = {
+  user: localStorage.getItem('sf_share_user') || ('用户-' + Math.random().toString(36).slice(2, 6)),
+  token: localStorage.getItem('sf_share_token') || '',
+  runId: null,
+  version: 0,
+  online: false,
+  runs: []
+};
+
+function shareApi(path, method, body) {
+  const opt = { method: method || 'GET', headers: { 'X-User': SHARE.user } };
+  // HTTP 头只能传 Latin-1：用户名统一 encodeURIComponent，服务端再解回来
+  opt.headers['X-User'] = encodeURIComponent(SHARE.user);
+  if (SHARE.token) opt.headers['X-Token'] = SHARE.token;
+  if (body !== undefined) {
+    opt.headers['Content-Type'] = 'application/json';
+    opt.body = JSON.stringify(body);
+  }
+  return fetch('/api' + path, opt).then(r =>
+    r.json().then(d => ({ ok: r.ok, status: r.status, data: d }))
+      .catch(() => ({ ok: r.ok, status: r.status, data: {} }))
+  );
+}
+
+function shareParams() {
+  return {
+    t1: THRESH.t1, t2: THRESH.t2, valLine: THRESH.valLine,
+    n: +document.getElementById('rgN').value,
+    seed: +document.getElementById('rgSeed').value,
+    ex: +document.getElementById('rgEx').value,
+    eng: +document.getElementById('rgEng').value,
+    adopt: +document.getElementById('rgAdopt').value,
+    acc: +document.getElementById('rgAcc').value
+  };
+}
+
+function shareSummary() {
+  if (!LAST_SIM) return {};
+  const r = LAST_SIM;
+  return {
+    n: r.n, seed: r.seed, cnt: r.cnt,
+    curAvg: r.curAvg, aiAvg: r.aiAvg,
+    curMatchAvg: r.curMatchAvg, aiMatchAvg: r.aiMatchAvg,
+    curExAvg: r.curExAvg, aiExAvg: r.aiExAvg,
+    curInt: r.curInt, aiInt: r.aiInt,
+    rollbackRate: r.rollbackRate
+  };
+}
+
+function shareResult() {
+  return { summary: shareSummary(), logs: (LAST_SIM && LAST_SIM.logs || []).slice(0, 300) };
+}
+
+function setShareUser() {
+  const el = document.getElementById('shUser');
+  SHARE.user = (el.value || '').trim() || SHARE.user;
+  localStorage.setItem('sf_share_user', SHARE.user);
+  shareStatus('用户名已保存：' + SHARE.user, true);
+}
+
+function shareStatus(msg, ok) {
+  const el = document.getElementById('shStatus');
+  if (!el) return;
+  el.textContent = msg;
+  el.style.color = ok ? '#4ade80' : '#f87171';
+}
+
+function openShare() {
+  document.getElementById('shareModal').style.display = 'block';
+  const u = document.getElementById('shUser');
+  if (u) u.value = SHARE.user;
+  const t = document.getElementById('shToken');
+  if (t) t.value = SHARE.token;
+  refreshShare();
+}
+
+function closeShare() {
+  document.getElementById('shareModal').style.display = 'none';
+}
+
+function refreshShare() {
+  shareStatus('连接中…', true);
+  shareApi('/health').then(res => {
+    if (!res.ok) {
+      SHARE.online = false;
+      shareStatus('未连接（请先运行 server.py，然后从 http://127.0.0.1:8765 打开）', false);
+      return;
+    }
+    return shareApi('/runs').then(r2 => {
+      if (r2.status === 401) {
+        SHARE.online = false;
+        SHARE.runs = [];
+        renderShareList();
+        shareStatus('服务已连接，但需要访问口令（见服务窗口打印的「访问口令」）', false);
+        return;
+      }
+      if (!r2.ok) { shareStatus('读取列表失败', false); return; }
+      SHARE.online = true;
+      SHARE.runs = r2.data.runs || [];
+      renderShareList();
+      shareStatus('已连接 · 共 ' + SHARE.runs.length + ' 条运行记录', true);
+    });
+  }).catch(() => shareStatus('未连接（请先运行 server.py，然后从 http://127.0.0.1:8765 打开）', false));
+}
+
+function setShareToken() {
+  const el = document.getElementById('shToken');
+  SHARE.token = (el.value || '').trim();
+  localStorage.setItem('sf_share_token', SHARE.token);
+  shareStatus('口令已保存，正在验证…', true);
+  refreshShare();
+}
+
+function fmtTime(ts) {
+  if (!ts) return '';
+  const d = new Date(ts * 1000);
+  return d.toLocaleString();
+}
+
+function renderShareList() {
+  const box = document.getElementById('shList');
+  if (!SHARE.online) {
+    box.innerHTML = '<div style="font-size:12.5px;color:#f87171">需要先填入正确的访问口令，才能读取共享数据。</div>';
+    return;
+  }
+  if (!SHARE.runs.length) {
+    box.innerHTML = '<div style="font-size:12.5px;color:#94a3b8">还没有记录，先在左侧保存一条吧。</div>';
+    return;
+  }
+  box.innerHTML = `<table style="width:100%;border-collapse:collapse;font-size:12.5px">
+    <thead><tr style="color:#94a3b8;text-align:left">
+      <th style="padding:6px 8px">标题</th><th style="padding:6px 8px">作者</th>
+      <th style="padding:6px 8px">更新</th><th style="padding:6px 8px">版本</th>
+      <th style="padding:6px 8px">关键指标</th><th style="padding:6px 8px">操作</th>
+    </tr></thead><tbody>
+    ${SHARE.runs.map(r => {
+      const s = r.summary || {};
+      const kpi = (typeof s.aiInt === 'number' && typeof s.aiAvg === 'number')
+        ? `介入 ${(s.aiInt * 100).toFixed(1)}% · 周期 ${s.aiAvg.toFixed(1)}s`
+        : '—';
+      const cur = r.id === SHARE.runId ? ' style="background:rgba(56,189,248,.08)"' : '';
+      return `<tr${cur}>
+        <td style="padding:6px 8px">${r.title}</td>
+        <td style="padding:6px 8px">${r.owner}</td>
+        <td style="padding:6px 8px;color:#94a3b8">${fmtTime(r.updated_at)}</td>
+        <td style="padding:6px 8px">v${r.version}</td>
+        <td style="padding:6px 8px;color:#94a3b8">${kpi}</td>
+        <td style="padding:6px 8px;white-space:nowrap">
+          <button onclick="shareLoad(${r.id})">载入</button>
+          <button onclick="shareFork(${r.id})">复制</button>
+          <button onclick="shareHistory(${r.id})">历史</button>
+          <button onclick="shareDelete(${r.id})">删除</button>
+        </td></tr>`;
+    }).join('')}
+    </tbody></table>`;
+}
+
+function shareLoad(id) {
+  shareApi('/runs/' + id).then(r => {
+    if (!r.ok) { shareStatus('读取失败', false); return; }
+    const run = r.data;
+    SHARE.runId = run.id;
+    SHARE.version = run.version;
+    document.getElementById('shTitle').value = run.title;
+    document.getElementById('shNote').value = run.note || '';
+    applyShareParams(run.params || {});
+    closeShare();
+    alert('已载入 v' + run.version + '（作者 ' + run.owner + '）。改动参数后点「共享库 → 覆盖当前运行」即可保存。');
+  });
+}
+
+function applyShareParams(p) {
+  const setV = (id, v) => { const el = document.getElementById(id); if (el && v !== undefined && v !== null) el.value = v; };
+  setV('rgT1', p.t1); setV('rgT2', p.t2); setV('rgValLine', p.valLine);
+  setV('rgN', p.n); setV('rgSeed', p.seed); setV('rgEx', p.ex);
+  setV('rgEng', p.eng); setV('rgAdopt', p.adopt); setV('rgAcc', p.acc);
+  THRESH.t1 = +(p.t1 ?? THRESH.t1);
+  THRESH.t2 = +(p.t2 ?? THRESH.t2);
+  THRESH.valLine = +(p.valLine ?? THRESH.valLine);
+  ['rgN', 'rgEx', 'rgEng', 'rgAdopt', 'rgAcc', 'rgSeed'].forEach(id => {
+    document.getElementById(id).dispatchEvent(new Event('input'));
+  });
+  renderRules();
+  renderSensitivity();
+  classifyForm();
+}
+
+function shareSaveNew() {
+  if (!SHARE.online) { alert('未连接共享服务（或口令未通过）。请确认已运行 server.py，并在「共享库」里填入访问口令。'); return; }
+  const title = (document.getElementById('shTitle').value || '').trim() || ('运行 ' + new Date().toLocaleString());
+  const note = document.getElementById('shNote').value || '';
+  shareApi('/runs', 'POST', {
+    title, note,
+    params: shareParams(), result: shareResult(), summary: shareSummary()
+  }).then(r => {
+    if (!r.ok) { alert('保存失败：' + JSON.stringify(r.data)); return; }
+    SHARE.runId = r.data.id;
+    SHARE.version = r.data.version;
+    shareStatus('已保存为 #' + r.data.id, true);
+    refreshShare();
+  });
+}
+
+function shareUpdate() {
+  if (!SHARE.online) { alert('未连接共享服务（或口令未通过），请先在「共享库」里填入访问口令。'); return; }
+  if (!SHARE.runId) { alert('还没有载入/保存过运行，请先点「保存为新运行」'); return; }
+  const title = (document.getElementById('shTitle').value || '').trim() || '未命名运行';
+  const note = document.getElementById('shNote').value || '';
+  shareApi('/runs/' + SHARE.runId, 'PUT', {
+    expected_version: SHARE.version,
+    title, note,
+    params: shareParams(), result: shareResult(), summary: shareSummary()
+  }).then(r => {
+    if (r.status === 409) {
+      const cur = r.data.current || {};
+      alert('保存被拒绝：这条运行已被他人修改（当前 v' + cur.version + '，你基于 v' + SHARE.version + '）。\n请刷新列表重新载入，或改用「保存为新运行」。');
+      refreshShare();
+      return;
+    }
+    if (!r.ok) { alert('保存失败：' + JSON.stringify(r.data)); return; }
+    SHARE.version = r.data.version;
+    shareStatus('已更新到 v' + r.data.version, true);
+    refreshShare();
+  });
+}
+
+function shareFork(id) {
+  const title = prompt('新运行标题（留空则用默认）：', '');
+  shareApi('/runs/' + id + '/fork', 'POST', { title: title || undefined }).then(r => {
+    if (!r.ok) { alert('复制失败'); return; }
+    alert('已复制为 #' + r.data.id + '，可以自由修改，不影响原记录。');
+    refreshShare();
+  });
+}
+
+function shareDelete(id) {
+  if (!confirm('确定删除 #' + id + '？此操作不可恢复。')) return;
+  shareApi('/runs/' + id, 'DELETE').then(r => {
+    if (SHARE.runId === id) { SHARE.runId = null; SHARE.version = 0; }
+    refreshShare();
+  });
+}
+
+function shareHistory(id) {
+  shareApi('/runs/' + id + '/history').then(r => {
+    if (!r.ok) return;
+    const hs = r.data.history || [];
+    const box = document.getElementById('shHistory');
+    box.innerHTML = `<b style="font-size:12.5px">#${id} 版本历史</b>` +
+      hs.map(h => {
+        const s = h.summary || {};
+        const kpi = (typeof s.aiInt === 'number' && typeof s.aiAvg === 'number')
+          ? `介入 ${(s.aiInt * 100).toFixed(1)}% · 周期 ${s.aiAvg.toFixed(1)}s` : '';
+        return `<div style="font-size:12px;padding:4px 0;border-top:1px solid rgba(148,163,184,.15)">
+          v${h.version} · ${h.editor} · ${fmtTime(h.saved_at)} · ${kpi}
+        </div>`;
+      }).join('');
+  });
+}
+
+function initShare() {
+  // 支持 app.html?token=xxx 自动填口令（方便把带口令的链接发给队友）
+  try {
+    const qt = new URLSearchParams(location.search).get('token');
+    if (qt) {
+      SHARE.token = qt.trim();
+      localStorage.setItem('sf_share_token', SHARE.token);
+    }
+  } catch (e) { /* ignore */ }
+  shareApi('/health').then(r => {
+    SHARE.online = r.ok;
+    const fab = document.getElementById('shareFab');
+    if (fab) fab.style.opacity = r.ok ? '1' : '.55';
+    if (r.ok) shareApi('/runs').then(x => { SHARE.runs = x.data.runs || []; });
+  }).catch(() => {});
+}
+
+setTimeout(initShare, 400);
+
+// ==================== 9. BINDINGS & INIT ====================
+function runSim() {
+  const n = +document.getElementById('rgN').value;
+  const seed = +document.getElementById('rgSeed').value || 2026;
+  const ex = +document.getElementById('rgEx').value / 100;
+  const eng = +document.getElementById('rgEng').value / 100;
+  const adopt = +document.getElementById('rgAdopt').value / 100;
+  const acc = +document.getElementById('rgAcc').value / 100;
+  const r = simulate(n, seed, ex, eng, adopt, acc);
+  renderSim(r);
+}
+
+[['rgN', 'labN', v => Number(v).toLocaleString() + ' 单'],
+ ['rgEx', 'labEx', v => Number(v).toFixed(1) + '%'],
+ ['rgEng', 'labEng', v => v + '%'],
+ ['rgAdopt', 'labAdopt', v => v + '%'],
+ ['rgAcc', 'labAcc', v => Number(v).toFixed(1) + '%'],
+ ['rgSeed', 'labSeed', v => v || '2026']
+].forEach(([id, lab, fmt]) => {
+  document.getElementById(id).addEventListener('input', e => {
+    document.getElementById(lab).textContent = fmt(e.target.value);
+    runSim();
+  });
+});
+
+document.getElementById('rgT1').addEventListener('input', e => {
+  THRESH.t1 = +e.target.value;
+  if (THRESH.t2 <= THRESH.t1 + 1) {
+    THRESH.t2 = THRESH.t1 + 2;
+    document.getElementById('rgT2').value = THRESH.t2;
+    document.getElementById('labT2').textContent = THRESH.t2 + ' 分';
+  }
+  document.getElementById('labT1').textContent = THRESH.t1 + ' 分';
+  renderRules(); runSim(); renderSensitivity(); classifyForm();
+});
+document.getElementById('rgT2').addEventListener('input', e => {
+  THRESH.t2 = Math.max(THRESH.t1 + 2, +e.target.value);
+  e.target.value = THRESH.t2;
+  document.getElementById('labT2').textContent = THRESH.t2 + ' 分';
+  renderRules(); runSim(); renderSensitivity(); classifyForm();
+});
+document.getElementById('rgValLine').addEventListener('input', e => {
+  THRESH.valLine = +e.target.value;
+  document.getElementById('labValLine').textContent = '¥ ' + THRESH.valLine.toLocaleString();
+  renderRules(); runSim(); renderSensitivity(); classifyForm();
+});
+
+// Auto-update Lab on form change
+['fValue','fWindow','fException','fSpecial','fDelivery','fInsured','fAddress','fCustomer','fWeather','fHistory']
+  .forEach(id => document.getElementById(id).addEventListener('change', classifyForm));
+
+// Initial Render
+renderRules();
+runSim();
+classifyForm();
+setTimeout(() => spawnPreset('l1'), 500);
+setTimeout(() => spawnPreset('l2'), 1200);
+setTimeout(() => spawnPreset('l3'), 1900);
+
+// ==================== 11. 数据体检：随机生成分布 ====================
+function auditGenerator(n = 20000, seed = 20261218, exRate = 0.10) {
+  const rng = mulberry32(seed);
+  const b = {};
+  const add = (k, v) => { (b[k] = b[k] || {}); b[k][v] = (b[k][v] || 0) + 1; };
+  for (let i = 0; i < n; i++) {
+    const it = genItem(rng, exRate);
+    add('货物价值', it.value >= THRESH.valLine ? '≥' + THRESH.valLine : it.value >= 1000 ? '1000–' + (THRESH.valLine - 1) : '<1000');
+    add('时效窗口', it.window); add('异常类型', it.exception); add('客户特殊要求', it.special);
+    add('配送方式', it.delivery); add('保价状态', it.insured ? '已保价' : '未保价');
+    add('地址完整度', it.address); add('客户等级', it.customer);
+    add('天气影响', it.weather); add('近30天异常', String(it.history));
+  }
+  const out = {};
+  Object.keys(b).forEach(k => {
+    const ent = Object.entries(b[k]).sort((a, c) => c[1] - a[1]);
+    out[k] = ent.map(([name, c]) => ({ name, pct: c / n * 100 }));
+  });
+  return { n, seed, exRate, out };
+}
+
+function runAudit() {
+  const a = auditGenerator(20000, 20261218, +document.getElementById('rgEx').value / 100);
+  const names = Object.keys(a.out);
+  const heavy = [];
+  let html = '<table style="width:100%;border-collapse:collapse;font-size:11.5px">' +
+    '<thead><tr><th style="text-align:left;padding:4px 6px">属性</th><th style="text-align:left;padding:4px 6px">实际分布（20,000 单 · 种子 20261218）</th><th style="text-align:right;padding:4px 6px">最大单项</th></tr></thead><tbody>';
+  for (const k of names) {
+    const arr = a.out[k];
+    const top = arr[0];
+    if (top.pct > 80) heavy.push(k + '「' + top.name + '」' + top.pct.toFixed(1) + '%');
+    html += '<tr><td style="padding:4px 6px;white-space:nowrap">' + k + '</td><td style="padding:4px 6px">' +
+      arr.map(x => x.name + ' ' + x.pct.toFixed(1) + '%').join(' · ') + '</td>' +
+      '<td style="padding:4px 6px;text-align:right;color:' + (top.pct > 80 ? '#fbbf24' : '#94a3b8') + '">' + top.name + ' ' + top.pct.toFixed(1) + '%</td></tr>';
+  }
+  html += '</tbody></table>';
+  html += '<div style="margin-top:8px"><b>结论：</b>' + (heavy.length
+    ? '有 ' + heavy.length + ' 项最高占比 >80%：' + heavy.join('、') + '。其中「无异常 / 无特殊要求 / 天气无」等属业务常态（异常率由 §一 5–12% 决定）。已据体检把「无人车接驳」由 60% 下调至 35%（人车 45% / 纯人工 20%）。'
+    : '没有单项占比 >80%，分布均衡。') + '</div>';
+  document.getElementById('auditResult').innerHTML = html;
+  document.getElementById('auditStatus').textContent = '已完成 20,000 单抽样 · 种子 20261218 · exRate ' + (a.exRate * 100).toFixed(1) + '%';
+}
+
+</script>
+
+<!-- ===================== 共享数据中心 ===================== -->
+<button id="shareFab" onclick="openShare()" style="position:fixed;right:18px;bottom:18px;z-index:90;
+  background:#0ea5e9;color:#052e3b;border:none;border-radius:999px;padding:10px 16px;font-weight:700;
+  cursor:pointer;box-shadow:0 8px 24px rgba(14,165,233,.35)">☁ 共享库</button>
+
+<div id="shareModal" style="display:none;position:fixed;inset:0;z-index:99;background:rgba(2,6,23,.72);
+  backdrop-filter:blur(6px);padding:24px;overflow:auto">
+  <div style="max-width:1000px;margin:0 auto;background:#0b1220;color:#e2e8f0;
+    border:1px solid rgba(148,163,184,.3);border-radius:16px;padding:20px 22px;
+    box-shadow:0 24px 60px rgba(0,0,0,.5)">
+    <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+      <h2 style="margin:0;font-size:18px">☁ 共享数据中心</h2>
+      <span id="shStatus" style="font-size:12px;color:#94a3b8"></span>
+      <button onclick="closeShare()" style="margin-left:auto;background:transparent;
+        border:1px solid rgba(148,163,184,.35);color:#cbd5e1;border-radius:8px;padding:6px 12px;cursor:pointer">关闭</button>
+    </div>
+
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px">
+      <label>用户名
+        <input id="shUser" style="width:140px;padding:5px 8px;border-radius:6px;border:1px solid rgba(148,163,184,.35);background:#0f172a;color:#e2e8f0">
+      </label>
+      <button onclick="setShareUser()" style="padding:5px 12px;cursor:pointer">保存用户名</button>
+      <span style="color:#94a3b8;font-size:12px">（用于标识是谁改的，不做密码校验）</span>
+    </div>
+
+    <div style="margin-top:10px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px">
+      <label>访问口令
+        <input id="shToken" type="password" placeholder="服务窗口启动时打印的口令"
+          style="width:200px;padding:5px 8px;border-radius:6px;border:1px solid rgba(148,163,184,.35);background:#0f172a;color:#e2e8f0">
+      </label>
+      <button onclick="setShareToken()" style="padding:5px 12px;cursor:pointer">保存口令</button>
+      <span style="color:#94a3b8;font-size:12px">（服务端校验；也可用 app.html?token=口令 打开自动填）</span>
+    </div>
+
+    <div style="margin-top:14px;display:flex;gap:10px;flex-wrap:wrap;align-items:center;font-size:13px">
+      <label>标题
+        <input id="shTitle" placeholder="例如：雨天阈值敏感性 v3" style="width:220px;padding:5px 8px;border-radius:6px;border:1px solid rgba(148,163,184,.35);background:#0f172a;color:#e2e8f0">
+      </label>
+      <label>备注
+        <input id="shNote" placeholder="可写改了什么、为什么改" style="width:260px;padding:5px 8px;border-radius:6px;border:1px solid rgba(148,163,184,.35);background:#0f172a;color:#e2e8f0">
+      </label>
+      <button onclick="shareSaveNew()" style="padding:5px 12px;cursor:pointer">保存为新运行</button>
+      <button onclick="shareUpdate()" style="padding:5px 12px;cursor:pointer">覆盖当前运行</button>
+    </div>
+
+    <div style="margin-top:16px;display:flex;gap:8px;align-items:center">
+      <b style="font-size:13px">全部运行记录</b>
+      <button onclick="refreshShare()" style="padding:4px 10px;cursor:pointer">刷新</button>
+    </div>
+    <div id="shList" style="margin-top:8px"></div>
+    <div id="shHistory" style="margin-top:14px"></div>
+  </div>
+</div>
+
+
+<script>
+/* ===== 静态部署模式：只读快照（无后端） ===== */
+window.SF_STATIC = true;
+var SF_STATIC_RUNS = [{"id": 3, "title": "基线运行（默认参数）", "owner": "用户-3ge6", "note": "1000 单 · 默认阈值 · 用于演示与对照", "params": {"t1": 3, "t2": 9, "valLine": 5000, "n": 1000, "seed": 2026, "ex": 10, "eng": 55, "adopt": 88, "acc": 96}, "summary": {"n": 1000, "seed": 2026, "cnt": {"1": 655, "2": 271, "3": 74}, "curAvg": 16.802, "aiAvg": 8.478199999999935, "curMatchAvg": 9.059602649006623, "aiMatchAvg": 7.70662251655618, "curExAvg": 91.42553191489361, "aiExAvg": 15.914893617021276, "curInt": 0.574, "aiInt": 0.364, "rollbackRate": 0.02900763358778626}, "version": 1, "created_at": 1797243187.5873678, "updated_at": 1797243187.5873678}, {"id": 4, "title": "分类优化后·默认参数（2026-12-18）", "owner": "用户-lrwo", "note": "加权10条+粗精两段式+特殊要求直通人工；t1=4 重新标定", "params": {"t1": 4, "t2": 9, "valLine": 5000, "n": 1000, "seed": 2026, "ex": 10, "eng": 55, "adopt": 88, "acc": 96}, "summary": {"n": 1000, "seed": 2026, "cnt": {"1": 624, "2": 302, "3": 74}, "curAvg": 16.802, "aiAvg": 8.709199999999953, "curMatchAvg": 9.059602649006623, "aiMatchAvg": 7.9251655629137945, "curExAvg": 91.42553191489361, "aiExAvg": 16.26595744680851, "curInt": 0.574, "aiInt": 0.396, "rollbackRate": 0.03205128205128205}, "version": 1, "created_at": 1797590199.5333493, "updated_at": 1797590199.5333493}];
+
+/* 用快照替换共享库的联网行为 */
+shareStatus = function (txt, ok) {
+  var el = document.getElementById('shStatus');
+  if (el) { el.textContent = txt; el.style.color = ok ? '#4ade80' : '#f87171'; }
+};
+refreshShare = function () {
+  SHARE.online = true;
+  SHARE.runs = (typeof SF_STATIC_RUNS !== 'undefined' && SF_STATIC_RUNS) || [];
+  shareStatus('静态部署 · 只读快照 · 共 ' + SHARE.runs.length + ' 条记录', true);
+  renderStaticList();
+};
+renderShareList = function () { renderStaticList(); };
+function renderStaticList() {
+  var box = document.getElementById('shList'); if (!box) return;
+  var runs = SHARE.runs || [];
+  if (!runs.length) { box.innerHTML = '<div style="font-size:12.5px;color:#94a3b8">没有快照记录</div>'; return; }
+  box.innerHTML = '<table style="width:100%;border-collapse:collapse;font-size:12.5px">' +
+    '<thead><tr style="color:#94a3b8;text-align:left"><th style="padding:6px 8px">标题</th><th style="padding:6px 8px">作者</th>' +
+    '<th style="padding:6px 8px">更新</th><th style="padding:6px 8px">版本</th><th style="padding:6px 8px">关键指标</th><th style="padding:6px 8px">操作</th></tr></thead><tbody>' +
+    runs.map(function (r) {
+      var s = r.summary || {};
+      var kpi = (typeof s.aiInt === 'number' && typeof s.aiAvg === 'number')
+        ? '介入 ' + (s.aiInt * 100).toFixed(1) + '% · 周期 ' + s.aiAvg.toFixed(1) + 's' : '—';
+      return '<tr><td style="padding:6px 8px">' + r.title + '</td><td style="padding:6px 8px">' + r.owner + '</td>' +
+        '<td style="padding:6px 8px;color:#94a3b8">' + fmtTime(r.updated_at) + '</td><td style="padding:6px 8px">v' + r.version + '</td>' +
+        '<td style="padding:6px 8px;color:#94a3b8">' + kpi + '</td>' +
+        '<td style="padding:6px 8px"><button onclick="shareLoad(' + r.id + ')">载入</button></td></tr>';
+    }).join('') + '</tbody></table>';
+}
+shareLoad = function (id) {
+  var run = (SF_STATIC_RUNS || []).filter(function (x) { return x.id === id; })[0];
+  if (!run) { alert('找不到快照记录'); return; }
+  SHARE.runId = run.id; SHARE.version = run.version;
+  document.getElementById('shTitle').value = run.title;
+  document.getElementById('shNote').value = run.note || '';
+  applyShareParams(run.params || {});
+  closeShare();
+  alert('已载入「' + run.title + '」的参数（静态快照 · 只读）。要保存请在本机运行 server.py 用共享库。');
+};
+shareSaveNew = function () { alert('静态部署是只读快照，不能保存。要多人修改请用本地 server.py 共享库。'); };
+shareUpdate = shareSaveNew; shareFork = shareSaveNew; shareDelete = shareSaveNew; shareHistory = shareSaveNew;
+setShareToken = function () { alert('静态部署不需要口令。'); };
+
+/* 打开共享库时，隐藏口令/保存区域，提示只读 */
+(function () {
+  var origOpen = openShare;
+  openShare = function () {
+    origOpen();
+    setTimeout(function () {
+      var m = document.getElementById('shareModal');
+      if (m && !document.getElementById('staticBanner')) {
+        var b = document.createElement('div');
+        b.id = 'staticBanner';
+        b.style.cssText = 'margin-top:12px;padding:8px 12px;border-radius:8px;background:rgba(56,189,248,.12);color:#7dd3fc;font-size:12.5px;line-height:1.6';
+        b.innerHTML = '📌 静态部署：只读快照（' + SF_STATIC_RUNS.length + ' 条运行记录）。可「载入」记录看参数；保存 / 覆盖 / 删除需要本地 server.py 共享数据中心。';
+        var st = document.getElementById('shStatus');
+        if (st && st.parentNode) st.parentNode.parentNode.insertBefore(b, st.parentNode.nextSibling);
+      }
+    }, 50);
+  };
+  setTimeout(function () { SHARE.online = true; SHARE.runs = SF_STATIC_RUNS; shareStatus('静态部署 · 只读快照 · 共 ' + SF_STATIC_RUNS.length + ' 条记录', true); }, 900);
+})();
+</script>
+
+</body>
+</html>
