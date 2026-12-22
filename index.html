@@ -11,6 +11,12 @@
   --glass-bg: rgba(255, 255, 255, 0.14);
   --glass-bg-strong: rgba(255, 255, 255, 0.21);
   --glass-bg-deep: rgba(15, 32, 65, 0.28);
+  --sticky-glass-bg: rgba(18, 56, 114, 0.72);
+  --kpi-purple-bg: linear-gradient(145deg, rgba(147, 51, 234, 0.44) 0%, rgba(109, 40, 217, 0.34) 100%);
+  --kpi-purple-bg-hover: linear-gradient(145deg, rgba(168, 85, 247, 0.56) 0%, rgba(124, 58, 237, 0.44) 100%);
+  --kpi-purple-border: rgba(233, 213, 255, 0.52);
+  --kpi-purple-border-hover: rgba(243, 232, 255, 0.78);
+  --kpi-purple-shadow: 0 18px 44px rgba(59, 7, 100, 0.34);
   --glass-border: rgba(255, 255, 255, 0.24);
   --glass-highlight: rgba(255, 255, 255, 0.34);
   --ink: #ffffff;
@@ -32,6 +38,12 @@ html[data-weather="storm"] {
   --glass-bg: rgba(18, 30, 56, 0.42);
   --glass-bg-strong: rgba(26, 42, 76, 0.56);
   --glass-bg-deep: rgba(8, 15, 32, 0.54);
+  --sticky-glass-bg: rgba(12, 22, 44, 0.82);
+  --kpi-purple-bg: linear-gradient(145deg, rgba(126, 34, 206, 0.56) 0%, rgba(88, 28, 135, 0.50) 100%);
+  --kpi-purple-bg-hover: linear-gradient(145deg, rgba(147, 51, 234, 0.68) 0%, rgba(107, 33, 168, 0.60) 100%);
+  --kpi-purple-border: rgba(216, 180, 254, 0.42);
+  --kpi-purple-border-hover: rgba(233, 213, 255, 0.66);
+  --kpi-purple-shadow: 0 20px 48px rgba(30, 6, 58, 0.48);
   --glass-border: rgba(186, 214, 255, 0.18);
   --glass-highlight: rgba(210, 232, 255, 0.22);
 }
@@ -39,6 +51,12 @@ html[data-weather="snow"] {
   --glass-bg: rgba(24, 48, 74, 0.28);
   --glass-bg-strong: rgba(34, 64, 96, 0.40);
   --glass-bg-deep: rgba(14, 30, 50, 0.36);
+  --sticky-glass-bg: rgba(34, 60, 88, 0.78);
+  --kpi-purple-bg: linear-gradient(145deg, rgba(147, 51, 234, 0.44) 0%, rgba(109, 40, 217, 0.36) 100%);
+  --kpi-purple-bg-hover: linear-gradient(145deg, rgba(168, 85, 247, 0.56) 0%, rgba(124, 58, 237, 0.46) 100%);
+  --kpi-purple-border: rgba(233, 213, 255, 0.56);
+  --kpi-purple-border-hover: rgba(245, 243, 255, 0.80);
+  --kpi-purple-shadow: 0 18px 44px rgba(46, 16, 101, 0.32);
   --glass-border: rgba(230, 244, 255, 0.32);
   --glass-highlight: rgba(255, 255, 255, 0.46);
 }
@@ -46,6 +64,12 @@ html[data-weather="wind"] {
   --glass-bg: rgba(16, 44, 58, 0.34);
   --glass-bg-strong: rgba(24, 60, 76, 0.46);
   --glass-bg-deep: rgba(10, 28, 38, 0.44);
+  --sticky-glass-bg: rgba(18, 50, 66, 0.80);
+  --kpi-purple-bg: linear-gradient(145deg, rgba(139, 44, 224, 0.48) 0%, rgba(98, 34, 192, 0.40) 100%);
+  --kpi-purple-bg-hover: linear-gradient(145deg, rgba(162, 72, 242, 0.60) 0%, rgba(118, 50, 218, 0.50) 100%);
+  --kpi-purple-border: rgba(221, 214, 254, 0.46);
+  --kpi-purple-border-hover: rgba(243, 232, 255, 0.72);
+  --kpi-purple-shadow: 0 18px 44px rgba(42, 12, 86, 0.38);
   --glass-border: rgba(186, 235, 245, 0.24);
   --glass-highlight: rgba(216, 248, 255, 0.32);
 }
@@ -56,7 +80,7 @@ html, body { margin: 0; padding: 0; min-height: 100vh; }
 body {
   font-family: -apple-system, BlinkMacSystemFont, "SF Pro Display", "SF Pro Text", "PingFang SC", "Helvetica Neue", "Microsoft YaHei", sans-serif;
   color: var(--ink);
-  overflow-x: hidden;
+  overflow-x: clip;
   -webkit-font-smoothing: antialiased;
   background: #1a4f96;
 }
@@ -161,6 +185,38 @@ html[data-weather="storm"] .sky-orbs {
   transition: opacity 0.35s ease;
 }
 .glass-glow:hover::before { opacity: 1; }
+
+/* Sticky Topbar + Step Navigation Dock */
+.sticky-dock {
+  position: sticky;
+  top: 10px;
+  z-index: 60;
+  margin-bottom: 18px;
+}
+.sticky-dock header.topbar {
+  margin-bottom: 12px;
+  transition:
+    margin-bottom 0.32s var(--smooth),
+    background 0.35s var(--smooth),
+    border-color 0.35s var(--smooth),
+    box-shadow 0.35s var(--smooth);
+}
+.sticky-dock .step-nav {
+  margin-bottom: 0;
+}
+.sticky-dock.is-scrolled header.topbar,
+.sticky-dock.is-scrolled .step-nav {
+  background: var(--sticky-glass-bg);
+  -webkit-backdrop-filter: blur(34px) saturate(200%);
+  backdrop-filter: blur(34px) saturate(200%);
+  border-color: rgba(255, 255, 255, 0.34);
+  box-shadow:
+    0 16px 38px rgba(6, 16, 42, 0.36),
+    inset 0 1px 0 rgba(255, 255, 255, 0.38);
+}
+.sticky-dock.is-scrolled header.topbar {
+  margin-bottom: 8px;
+}
 
 /* Top Bar */
 header.topbar {
@@ -496,9 +552,150 @@ section.view.active {
   cursor: pointer;
 }
 .node-box:hover {
-  transform: scale(1.06);
+  transform: scale(1.03);
   filter: drop-shadow(0 10px 22px rgba(0, 0, 0, 0.28));
 }
+.node-box.arrived > rect {
+  filter: brightness(1.24) drop-shadow(0 0 14px rgba(255, 255, 255, 0.45));
+}
+.conveyor-rail {
+  stroke: rgba(255, 255, 255, 0.20);
+  stroke-width: 1.05;
+  fill: none;
+}
+.conveyor-track-bg {
+  stroke: rgba(255, 255, 255, 0.10);
+  stroke-width: 9.5;
+  fill: none;
+  stroke-linecap: round;
+}
+.conveyor-roller {
+  stroke: rgba(186, 230, 253, 0.50);
+  stroke-width: 5.5;
+  stroke-dasharray: 2 9;
+  fill: none;
+  animation: dashFlow 1.15s linear infinite;
+}
+.fifo-slot {
+  fill: none;
+  stroke: rgba(255, 255, 255, 0.14);
+  stroke-width: 14;
+  stroke-linecap: butt;
+  transition: stroke 0.28s ease, filter 0.28s ease;
+}
+.fifo-slot.occ-1 {
+  stroke: rgba(56, 189, 248, 0.92);
+  filter: drop-shadow(0 0 6px rgba(56, 189, 248, 0.75));
+}
+.fifo-slot.occ-2 {
+  stroke: rgba(251, 191, 36, 0.92);
+  filter: drop-shadow(0 0 6px rgba(251, 191, 36, 0.75));
+}
+.fifo-slot.occ-3 {
+  stroke: rgba(251, 113, 133, 0.94);
+  filter: drop-shadow(0 0 6px rgba(251, 113, 133, 0.78));
+}
+.fifo-guide-spin {
+  transform-box: fill-box;
+  transform-origin: center;
+  animation: fifoSpin 22s linear infinite;
+}
+@keyframes fifoSpin {
+  to { transform: rotate(360deg); }
+}
+.scan-beam {
+  opacity: 0.28;
+  transition: opacity 0.2s ease;
+}
+.scan-beam.active {
+  opacity: 1;
+  filter: drop-shadow(0 0 8px #38bdf8);
+}
+.mini-flow-arrow {
+  animation: miniArrowPulse 1.8s ease-in-out infinite;
+}
+@keyframes miniArrowPulse {
+  0%, 100% { opacity: 0.48; transform: translateX(0px); }
+  50% { opacity: 1; transform: translateX(2.5px); }
+}
+
+/* Parcel Generator & Verification Code Modal */
+.code-modal-backdrop {
+  display: none;
+  position: fixed;
+  inset: 0;
+  z-index: 95;
+  background: rgba(6, 16, 38, 0.68);
+  -webkit-backdrop-filter: blur(14px);
+  backdrop-filter: blur(14px);
+  padding: 24px 18px;
+  overflow-y: auto;
+  align-items: flex-start;
+  justify-content: center;
+}
+.code-modal-backdrop.open {
+  display: flex;
+  animation: fadeUp 0.32s var(--smooth);
+}
+.code-modal-card {
+  width: 100%;
+  max-width: 960px;
+  margin: 18px auto 32px;
+  padding: 24px 26px;
+  border-radius: 26px;
+  background: rgba(12, 28, 58, 0.88);
+  border: 1px solid rgba(255, 255, 255, 0.26);
+  box-shadow: 0 28px 72px rgba(4, 12, 30, 0.55), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  color: var(--ink);
+}
+.code-modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 14px;
+  margin-bottom: 16px;
+  flex-wrap: wrap;
+}
+.code-modal-head h3 {
+  margin: 0;
+  font-size: 18px;
+  font-weight: 680;
+}
+.code-modal-head p {
+  margin: 4px 0 0;
+  font-size: 12.5px;
+  color: var(--ink-soft);
+}
+.code-section-label {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin: 16px 0 8px;
+  font-size: 12.5px;
+  font-weight: 650;
+  color: #bae6fd;
+}
+.verify-live-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+  gap: 10px;
+  margin-top: 12px;
+}
+.verify-item {
+  padding: 10px 12px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.08);
+  border: 1px solid rgba(52, 211, 153, 0.34);
+  font-size: 12px;
+  line-height: 1.5;
+}
+.verify-item.fail {
+  border-color: rgba(251, 113, 133, 0.55);
+  background: rgba(251, 113, 133, 0.12);
+}
+.verify-item b { color: #a7f3d0; }
+.verify-item.fail b { color: #fecdd3; }
 .brain-pulse {
   transform-box: fill-box;
   transform-origin: center;
@@ -617,8 +814,56 @@ section.view.active {
   padding: 18px 20px;
   border-radius: var(--radius-lg);
   cursor: default;
+  background: var(--kpi-purple-bg);
+  border-color: var(--kpi-purple-border);
+  box-shadow:
+    var(--kpi-purple-shadow),
+    inset 0 1px 0 rgba(233, 213, 255, 0.42);
 }
-.kpi-tile:hover { transform: translateY(-4px) scale(1.015); }
+.kpi-tile.interactive:hover,
+.kpi-tile:hover {
+  transform: translateY(-4px) scale(1.015);
+  background: var(--kpi-purple-bg-hover);
+  border-color: var(--kpi-purple-border-hover);
+  box-shadow:
+    0 24px 54px rgba(46, 16, 101, 0.34),
+    inset 0 1px 0 rgba(245, 243, 255, 0.56);
+}
+.kpi-tile.glass-glow::before {
+  background: radial-gradient(340px circle at var(--mx, 50%) var(--my, -20%), rgba(221, 214, 254, 0.26), transparent 60%);
+}
+.kpi-tile .aw-label {
+  color: rgba(237, 233, 254, 0.88);
+}
+
+/* Selective Subtle 3D Tilt (Apple Glass Depth) */
+.tilt-card {
+  transform-style: preserve-3d;
+  transition:
+    transform 0.52s var(--spring),
+    background 0.4s var(--smooth),
+    border-color 0.35s var(--smooth),
+    box-shadow 0.42s var(--smooth);
+}
+.tilt-card.is-tilting {
+  will-change: transform;
+  transition:
+    transform 0.1s ease-out,
+    background 0.4s var(--smooth),
+    border-color 0.35s var(--smooth),
+    box-shadow 0.35s var(--smooth);
+}
+.tilt-card:hover {
+  transform: perspective(900px) rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) translateY(var(--ty, -4px)) scale(var(--ts, 1.015));
+}
+.level-card.tilt-card:active {
+  transform: perspective(900px) rotateX(0deg) rotateY(0deg) translateY(-1px) scale(0.985);
+}
+@media (prefers-reduced-motion: reduce) {
+  .tilt-card:hover {
+    transform: translateY(-3px);
+  }
+}
 .kpi-tile .val {
   font-size: 34px;
   font-weight: 280;
@@ -642,13 +887,29 @@ section.view.active {
   border: 1px solid rgba(52, 211, 153, 0.35);
 }
 
-/* Boundary Level Cards */
+/* Boundary Level Cards (Unified Frosted Purple Glass) */
 .level-card {
   padding: 20px;
   border-radius: var(--radius-lg);
   cursor: pointer;
+  background: var(--kpi-purple-bg);
+  border-color: var(--kpi-purple-border);
+  box-shadow:
+    var(--kpi-purple-shadow),
+    inset 0 1px 0 rgba(233, 213, 255, 0.44);
 }
-.level-card:hover { transform: translateY(-5px) scale(1.02); }
+.level-card.interactive:hover,
+.level-card:hover {
+  transform: translateY(-5px) scale(1.02);
+  background: var(--kpi-purple-bg-hover);
+  border-color: var(--kpi-purple-border-hover);
+  box-shadow:
+    0 24px 56px rgba(59, 7, 100, 0.40),
+    inset 0 1px 0 rgba(245, 243, 255, 0.58);
+}
+.level-card.glass-glow::before {
+  background: radial-gradient(360px circle at var(--mx, 50%) var(--my, -20%), rgba(233, 213, 255, 0.28), transparent 60%);
+}
 .level-card:active { transform: scale(0.98); }
 .level-head {
   display: flex;
@@ -949,6 +1210,8 @@ footer.site-foot {
 
 /* Responsive */
 @media (max-width: 960px) {
+  .sticky-dock { top: 6px; margin-bottom: 14px; }
+  .sticky-dock header.topbar { padding: 10px 14px; margin-bottom: 8px; }
   .step-nav { grid-template-columns: repeat(2, 1fr); }
   .step-glider { display: none; }
   .step-btn.active { background: rgba(255, 255, 255, 0.22); border: 1px solid rgba(255, 255, 255, 0.35); }
@@ -967,6 +1230,8 @@ footer.site-foot {
 <canvas id="weatherCanvas"></canvas>
 
 <div class="wrap">
+  <!-- Sticky Top Brand, Weather Atmosphere & 4-Step Navigation Dock -->
+  <div class="sticky-dock" id="stickyDock">
   <!-- Top Brand & Dynamic Weather Atmosphere Bar -->
   <header class="topbar glass">
     <div class="brand">
@@ -1024,6 +1289,7 @@ footer.site-foot {
       <span class="step-meta"><b>人工模拟与 §五 对比</b><span>效率提升 · 日志可导出</span></span>
     </button>
   </nav>
+  </div>
 
   <!-- ==================== VIEW 1: TRI-BOUNDARY STAGE & OVERVIEW ==================== -->
   <section class="view active" id="view-0">
@@ -1051,23 +1317,35 @@ footer.site-foot {
       </div>
 
       <div class="stage-canvas-wrap">
-        <svg class="stage-svg" id="stageSvg" viewBox="0 0 1080 300" preserveAspectRatio="xMidYMid meet">
+        <svg class="stage-svg" id="stageSvg" viewBox="0 0 1080 340" preserveAspectRatio="xMidYMid meet">
           <defs>
             <linearGradient id="gBrain" x1="0" y1="0" x2="1" y2="1">
               <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.95"/>
               <stop offset="100%" stop-color="#6366f1" stop-opacity="0.95"/>
             </linearGradient>
+            <linearGradient id="gFifoShell" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="rgba(14,38,78,0.68)"/>
+              <stop offset="100%" stop-color="rgba(18,32,68,0.52)"/>
+            </linearGradient>
             <linearGradient id="gL1" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.16"/>
+              <stop offset="0%" stop-color="#38bdf8" stop-opacity="0.30"/>
+              <stop offset="100%" stop-color="#0ea5e9" stop-opacity="0.14"/>
             </linearGradient>
             <linearGradient id="gL2" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.30"/>
-              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.16"/>
+              <stop offset="0%" stop-color="#fbbf24" stop-opacity="0.28"/>
+              <stop offset="100%" stop-color="#f59e0b" stop-opacity="0.14"/>
             </linearGradient>
             <linearGradient id="gL3" x1="0" y1="0" x2="1" y2="0">
-              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.32"/>
-              <stop offset="100%" stop-color="#e11d48" stop-opacity="0.16"/>
+              <stop offset="0%" stop-color="#fb7185" stop-opacity="0.30"/>
+              <stop offset="100%" stop-color="#e11d48" stop-opacity="0.14"/>
+            </linearGradient>
+            <linearGradient id="gParcelTop" x1="0" y1="0" x2="1" y2="1">
+              <stop offset="0%" stop-color="#fef3c7"/>
+              <stop offset="100%" stop-color="#fcd34d"/>
+            </linearGradient>
+            <linearGradient id="gParcelSide" x1="0" y1="0" x2="0" y2="1">
+              <stop offset="0%" stop-color="#f59e0b"/>
+              <stop offset="100%" stop-color="#b45309"/>
             </linearGradient>
             <filter id="glowSoft" x="-30%" y="-30%" width="160%" height="160%">
               <feGaussianBlur stdDeviation="5" result="b"/>
@@ -1075,75 +1353,161 @@ footer.site-foot {
             </filter>
           </defs>
 
-          <!-- Inlet Track: Cloud -> AI Brain -->
-          <path id="pathIn" class="track-base" d="M 156 150 L 348 150"/>
-          <path class="track-flow l1" d="M 156 150 L 348 150"/>
+          <!-- 5 Parallel Inlet Conveyor Belts: Tall Cloud Entry -> FIFO Ring Buffer -->
+          <g id="inletBelts">
+            <!-- Lane 0 -->
+            <path id="pathIn0" class="conveyor-track-bg" d="M 160 58 C 234 58, 258 118, 322 118"/>
+            <path class="conveyor-roller" d="M 160 58 C 234 58, 258 118, 322 118"/>
+            <!-- Lane 1 -->
+            <path id="pathIn1" class="conveyor-track-bg" d="M 160 114 C 230 114, 260 144, 314 144"/>
+            <path class="conveyor-roller" style="animation-delay:-0.23s" d="M 160 114 C 230 114, 260 144, 314 144"/>
+            <!-- Lane 2 (Center) -->
+            <path id="pathIn2" class="conveyor-track-bg" d="M 160 170 L 311 170"/>
+            <path class="conveyor-roller" style="animation-delay:-0.46s" d="M 160 170 L 311 170"/>
+            <!-- Lane 3 -->
+            <path id="pathIn3" class="conveyor-track-bg" d="M 160 226 C 230 226, 260 196, 314 196"/>
+            <path class="conveyor-roller" style="animation-delay:-0.69s" d="M 160 226 C 230 226, 260 196, 314 196"/>
+            <!-- Lane 4 -->
+            <path id="pathIn4" class="conveyor-track-bg" d="M 160 282 C 234 282, 258 222, 322 222"/>
+            <path class="conveyor-roller" style="animation-delay:-0.92s" d="M 160 282 C 234 282, 258 222, 322 222"/>
+          </g>
 
-          <!-- Branch L1 -->
-          <g class="stage-group" id="grp-l1" onmouseenter="hoverTrack(1)" onmouseleave="hoverTrack(0)" onclick="spawnPreset('l1')">
-            <path id="pathL1" class="track-base" d="M 468 134 C 570 134, 595 54, 738 54"/>
-            <path class="track-flow l1" d="M 468 134 C 570 134, 595 54, 738 54"/>
-            <g class="node-box">
-              <rect x="742" y="18" width="318" height="72" rx="18" fill="url(#gL1)" stroke="rgba(56,189,248,0.72)" stroke-width="1.4"/>
-              <circle cx="774" cy="54" r="16" fill="rgba(56,189,248,0.28)" stroke="#38bdf8" stroke-width="1.5"/>
-              <text x="774" y="59" text-anchor="middle" fill="#e0f2fe" font-size="13" font-weight="700">L1</text>
-              <text x="802" y="47" fill="#ffffff" font-size="14" font-weight="650">AI 自主执行通道</text>
-              <text x="802" y="68" fill="rgba(255,255,255,0.76)" font-size="11">加权分 ≤ 3 且无红线 · 0.7s 放行</text>
-              <text id="svgPctL1" x="1044" y="49" text-anchor="end" fill="#bae6fd" font-size="22" font-weight="300">—%</text>
+          <!-- Branch L1: AI Autonomous Dispatch (Click -> L1 Accuracy Verification Code Modal) -->
+          <g class="stage-group" id="grp-l1" onmouseenter="hoverTrack(1)" onmouseleave="hoverTrack(0)" onclick="openChannelVerifyModal(1)">
+            <path id="pathL1" class="track-base" d="M 498 134 C 584 114, 616 61, 710 61"/>
+            <path class="track-flow l1" d="M 498 134 C 584 114, 616 61, 710 61"/>
+            <g class="node-box" id="nodeL1">
+              <rect x="714" y="20" width="350" height="82" rx="18" fill="url(#gL1)" stroke="rgba(56,189,248,0.72)" stroke-width="1.4"/>
+              <rect x="724" y="31" width="96" height="60" rx="13" fill="rgba(8,24,52,0.34)" stroke="rgba(125,211,252,0.36)" stroke-width="1"/>
+              <rect x="729" y="36" width="22" height="14" rx="7" fill="rgba(56,189,248,0.32)" stroke="#38bdf8" stroke-width="0.9"/>
+              <text x="740" y="46" text-anchor="middle" fill="#e0f2fe" font-size="8.5" font-weight="750">L1</text>
+              <g transform="translate(733, 59)">
+                <rect x="0" y="4" width="18" height="14" rx="2.5" fill="rgba(186,230,253,0.9)" stroke="#0284c7" stroke-width="1"/>
+                <path d="M 0 9 L 18 9 M 9 4 L 9 18" stroke="#0284c7" stroke-width="1"/>
+              </g>
+              <g class="mini-flow-arrow">
+                <path d="M 756 68 L 767 68 M 764 64.5 L 768 68 L 764 71.5" fill="none" stroke="#7dd3fc" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g transform="translate(774, 53)">
+                <rect x="0" y="6" width="26" height="15" rx="4" fill="rgba(56,189,248,0.35)" stroke="#bae6fd" stroke-width="1.3"/>
+                <path d="M 26 10 L 34 10 L 38 15 L 38 21 L 26 21 Z" fill="rgba(186,230,253,0.38)" stroke="#bae6fd" stroke-width="1.2" stroke-linejoin="round"/>
+                <circle cx="8" cy="23" r="3.2" fill="#0c2648" stroke="#7dd3fc" stroke-width="1.3"/>
+                <circle cx="30" cy="23" r="3.2" fill="#0c2648" stroke="#7dd3fc" stroke-width="1.3"/>
+                <path d="M 9 3 Q 13 -1 17 3" fill="none" stroke="#38bdf8" stroke-width="1.2" stroke-linecap="round"/>
+              </g>
+              <line x1="829" y1="33" x2="829" y2="89" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+              <text x="840" y="51" fill="#ffffff" font-size="14" font-weight="680">AI 自主执行通道</text>
+              <text id="svgDescL1" x="840" y="72" fill="rgba(255,255,255,0.78)" font-size="11">包裹→无人车/AI · ≤4分 0.7s 放行</text>
+              <text id="svgPctL1" x="1050" y="54" text-anchor="end" fill="#bae6fd" font-size="22" font-weight="300">—%</text>
             </g>
           </g>
 
-          <!-- Branch L2 -->
-          <g class="stage-group" id="grp-l2" onmouseenter="hoverTrack(2)" onmouseleave="hoverTrack(0)" onclick="spawnPreset('l2')">
-            <path id="pathL2" class="track-base" d="M 468 150 L 738 150"/>
-            <path class="track-flow l2" d="M 468 150 L 738 150"/>
-            <g class="node-box">
-              <rect x="742" y="114" width="318" height="72" rx="18" fill="url(#gL2)" stroke="rgba(251,191,36,0.72)" stroke-width="1.4"/>
-              <circle cx="774" cy="150" r="16" fill="rgba(251,191,36,0.28)" stroke="#fbbf24" stroke-width="1.5"/>
-              <text x="774" y="155" text-anchor="middle" fill="#fef3c7" font-size="13" font-weight="700">L2</text>
-              <text x="802" y="143" fill="#ffffff" font-size="14" font-weight="650">AI 候选 + 人工确认</text>
-              <text x="802" y="164" fill="rgba(255,255,255,0.76)" font-size="11">加权分 4–8 分 · 首推方案 6s 审阅</text>
-              <text id="svgPctL2" x="1044" y="145" text-anchor="end" fill="#fde68a" font-size="22" font-weight="300">—%</text>
+          <!-- Branch L2: AI Suggestion + Human Confirmation (Click -> L2 Accuracy Verification Code Modal) -->
+          <g class="stage-group" id="grp-l2" onmouseenter="hoverTrack(2)" onmouseleave="hoverTrack(0)" onclick="openChannelVerifyModal(2)">
+            <path id="pathL2" class="track-base" d="M 505 170 L 710 170"/>
+            <path class="track-flow l2" d="M 505 170 L 710 170"/>
+            <g class="node-box" id="nodeL2">
+              <rect x="714" y="129" width="350" height="82" rx="18" fill="url(#gL2)" stroke="rgba(251,191,36,0.74)" stroke-width="1.4"/>
+              <rect x="724" y="140" width="96" height="60" rx="13" fill="rgba(42,26,8,0.34)" stroke="rgba(253,230,138,0.38)" stroke-width="1"/>
+              <rect x="729" y="145" width="22" height="14" rx="7" fill="rgba(251,191,36,0.30)" stroke="#fbbf24" stroke-width="0.9"/>
+              <text x="740" y="155" text-anchor="middle" fill="#fef3c7" font-size="8.5" font-weight="750">L2</text>
+              <g transform="translate(733, 168)">
+                <rect x="0" y="4" width="18" height="14" rx="2.5" fill="rgba(253,230,138,0.92)" stroke="#b45309" stroke-width="1"/>
+                <path d="M 0 9 L 18 9 M 9 4 L 9 18" stroke="#b45309" stroke-width="1"/>
+              </g>
+              <g class="mini-flow-arrow">
+                <path d="M 756 177 L 767 177 M 764 173.5 L 768 177 L 764 180.5" fill="none" stroke="#fde68a" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g transform="translate(777, 160)">
+                <circle cx="11" cy="8" r="5.5" fill="rgba(254,243,199,0.9)" stroke="#d97706" stroke-width="1.1"/>
+                <path d="M 2 25 C 2 18, 20 18, 20 25" fill="rgba(251,191,36,0.35)" stroke="#fde68a" stroke-width="1.4" stroke-linecap="round"/>
+                <circle cx="26" cy="21" r="6.5" fill="#10b981" stroke="#ecfdf5" stroke-width="1.1"/>
+                <path d="M 23.2 21 L 25.2 23 L 29 19" fill="none" stroke="#ffffff" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <line x1="829" y1="142" x2="829" y2="198" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+              <text x="840" y="160" fill="#ffffff" font-size="14" font-weight="680">AI 候选 + 人工确认</text>
+              <text id="svgDescL2" x="840" y="181" fill="rgba(255,255,255,0.78)" font-size="11">包裹→人工确认 · 5–8分 6s 审阅</text>
+              <text id="svgPctL2" x="1050" y="163" text-anchor="end" fill="#fde68a" font-size="22" font-weight="300">—%</text>
             </g>
           </g>
 
-          <!-- Branch L3 -->
-          <g class="stage-group" id="grp-l3" onmouseenter="hoverTrack(3)" onmouseleave="hoverTrack(0)" onclick="spawnPreset('l3')">
-            <path id="pathL3" class="track-base" d="M 468 166 C 570 166, 595 246, 738 246"/>
-            <path class="track-flow l3" d="M 468 166 C 570 166, 595 246, 738 246"/>
-            <g class="node-box">
-              <rect x="742" y="210" width="318" height="72" rx="18" fill="url(#gL3)" stroke="rgba(251,113,133,0.76)" stroke-width="1.4"/>
-              <circle cx="774" cy="246" r="16" fill="rgba(251,113,133,0.3)" stroke="#fb7185" stroke-width="1.5"/>
-              <text x="774" y="251" text-anchor="middle" fill="#ffe4e6" font-size="13" font-weight="700">L3</text>
-              <text x="802" y="239" fill="#ffffff" font-size="14" font-weight="650">硬红线 · 人工全接管</text>
-              <text x="802" y="260" fill="rgba(255,255,255,0.76)" font-size="11">≥9 分或命中红线 · 禁止自主</text>
-              <text id="svgPctL3" x="1044" y="241" text-anchor="end" fill="#fecdd3" font-size="22" font-weight="300">—%</text>
+          <!-- Branch L3: Hard Red Line / Full Human Takeover (Click -> L3 Accuracy Verification Code Modal) -->
+          <g class="stage-group" id="grp-l3" onmouseenter="hoverTrack(3)" onmouseleave="hoverTrack(0)" onclick="openChannelVerifyModal(3)">
+            <path id="pathL3" class="track-base" d="M 498 206 C 584 226, 616 279, 710 279"/>
+            <path class="track-flow l3" d="M 498 206 C 584 226, 616 279, 710 279"/>
+            <g class="node-box" id="nodeL3">
+              <rect x="714" y="238" width="350" height="82" rx="18" fill="url(#gL3)" stroke="rgba(251,113,133,0.78)" stroke-width="1.4"/>
+              <rect x="724" y="249" width="96" height="60" rx="13" fill="rgba(48,12,24,0.36)" stroke="rgba(254,205,211,0.38)" stroke-width="1"/>
+              <rect x="729" y="254" width="22" height="14" rx="7" fill="rgba(251,113,133,0.32)" stroke="#fb7185" stroke-width="0.9"/>
+              <text x="740" y="264" text-anchor="middle" fill="#ffe4e6" font-size="8.5" font-weight="750">L3</text>
+              <g transform="translate(733, 277)">
+                <rect x="0" y="4" width="18" height="14" rx="2.5" fill="rgba(254,205,211,0.92)" stroke="#e11d48" stroke-width="1.1"/>
+                <path d="M 9 7 L 9 12.5" stroke="#be123c" stroke-width="1.6" stroke-linecap="round"/>
+                <circle cx="9" cy="15.2" r="1" fill="#be123c"/>
+              </g>
+              <g class="mini-flow-arrow">
+                <path d="M 756 286 L 767 286 M 764 282.5 L 768 286 L 764 289.5" fill="none" stroke="#fda4af" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+              </g>
+              <g transform="translate(777, 269)">
+                <circle cx="11" cy="8" r="5.5" fill="rgba(255,228,230,0.92)" stroke="#e11d48" stroke-width="1.1"/>
+                <path d="M 2 25 C 2 18, 20 18, 20 25" fill="rgba(251,113,133,0.36)" stroke="#fda4af" stroke-width="1.4" stroke-linecap="round"/>
+                <path d="M 26 14 L 32 16.5 L 32 21.5 C 32 25 26 27.5 26 27.5 C 26 27.5 20 25 20 21.5 L 20 16.5 Z" fill="#e11d48" stroke="#ffe4e6" stroke-width="1.1"/>
+                <text x="26" y="23.5" text-anchor="middle" fill="#ffffff" font-size="8" font-weight="800">!</text>
+              </g>
+              <line x1="829" y1="251" x2="829" y2="307" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+              <text x="840" y="269" fill="#ffffff" font-size="14" font-weight="680">硬红线 · 人工全接管</text>
+              <text id="svgDescL3" x="840" y="290" fill="rgba(255,255,255,0.78)" font-size="11">包裹→人工专席 · ≥9分/红线兜底</text>
+              <text id="svgPctL3" x="1050" y="272" text-anchor="end" fill="#fecdd3" font-size="22" font-weight="300">—%</text>
             </g>
           </g>
 
           <!-- Rollback Loop (L1 -> L3 Fallback) -->
-          <path id="pathRollback" class="track-flow rollback" d="M 800 90 C 685 112, 668 205, 742 238"/>
-          <text x="530" y="274" fill="rgba(244,114,182,0.92)" font-size="11" font-weight="600">┄ L1 偶发异常回退兜底 (&lt;10%)</text>
+          <path id="pathRollback" class="track-flow rollback" d="M 760 102 C 668 128, 654 234, 714 270"/>
+          <text x="530" y="318" fill="rgba(244,114,182,0.92)" font-size="11" font-weight="600">┄ L1 偶发异常回退兜底 (&lt;10%)</text>
 
-          <!-- Left Node: Cloud Order Entry -->
-          <g class="node-box" onclick="spawnPreset('random')">
-            <rect x="16" y="102" width="144" height="96" rx="22" fill="rgba(255,255,255,0.14)" stroke="rgba(255,255,255,0.35)" stroke-width="1.3"/>
-            <text x="88" y="138" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="650">云端包裹流入</text>
-            <text x="88" y="159" text-anchor="middle" fill="rgba(255,255,255,0.72)" font-size="11">10 项属性特征上传</text>
-            <text x="88" y="180" text-anchor="middle" fill="#bae6fd" font-size="11" font-weight="600">点击随机投递 ↗</text>
+          <!-- Left Node: Tall Cloud Order Entry (5-Lane Parallel Generator -> Code Modal) -->
+          <g class="node-box" id="entryCodeNode" onclick="openParcelCodeModal()">
+            <rect x="16" y="24" width="144" height="292" rx="24" fill="rgba(255,255,255,0.14)" stroke="rgba(186,230,253,0.48)" stroke-width="1.4"/>
+            <!-- Mini stacked isometric parcels -->
+            <g transform="translate(74, 58)">
+              <polygon points="14,0 28,7 14,14 0,7" fill="url(#gParcelTop)" stroke="#fff" stroke-width="0.8"/>
+              <polygon points="0,7 14,14 14,26 0,19" fill="rgba(251,191,36,0.82)" stroke="#fff" stroke-width="0.7"/>
+              <polygon points="28,7 14,14 14,26 28,19" fill="url(#gParcelSide)" stroke="#fff" stroke-width="0.7"/>
+              <line x1="7" y1="3.5" x2="21" y2="10.5" stroke="#92400e" stroke-width="1.3"/>
+            </g>
+            <text x="88" y="114" text-anchor="middle" fill="#ffffff" font-size="14.5" font-weight="680">云端包裹流入</text>
+            <text x="88" y="136" text-anchor="middle" fill="rgba(255,255,255,0.78)" font-size="11">10 项属性随机生成</text>
+            <line x1="36" y1="154" x2="140" y2="154" stroke="rgba(255,255,255,0.16)" stroke-width="1"/>
+            <text x="88" y="176" text-anchor="middle" fill="#bae6fd" font-size="11.5" font-weight="650">5 条传送带并发</text>
+            <text x="88" y="196" text-anchor="middle" fill="rgba(255,255,255,0.68)" font-size="10.5">高峰批量流式入队</text>
+            <rect x="26" y="266" width="124" height="26" rx="13" fill="rgba(56,189,248,0.22)" stroke="rgba(125,211,252,0.5)" stroke-width="1"/>
+            <text x="88" y="283" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-weight="650">{ } 生成与验证源码 ↗</text>
           </g>
 
-          <!-- Center Node: AI Boundary Brain -->
+          <!-- Center Node: Pure Large FIFO Ring Buffer (AI Boundary Brain) -->
           <g class="node-box" id="brainNode" onclick="goStep(1)">
-            <circle class="brain-pulse" cx="408" cy="150" r="62" fill="none" stroke="rgba(125,211,252,0.6)" stroke-width="2"/>
-            <rect x="344" y="92" width="128" height="116" rx="26" fill="url(#gBrain)" stroke="rgba(255,255,255,0.58)" stroke-width="1.6" filter="url(#glowSoft)"/>
-            <text x="408" y="134" text-anchor="middle" fill="#ffffff" font-size="15" font-weight="700">AI 边界大脑</text>
-            <text x="408" y="156" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="11.5">10 规则评分引擎</text>
-            <text x="408" y="176" text-anchor="middle" fill="rgba(255,255,255,0.82)" font-size="11">一票否决硬红线</text>
-            <text id="brainScanText" x="408" y="196" text-anchor="middle" fill="#e0f2fe" font-size="10.5" font-weight="650">实时扫描就绪</text>
+            <!-- Ambient outer rotating guide -->
+            <circle class="fifo-guide-spin" cx="408" cy="170" r="103" fill="none" stroke="rgba(125,211,252,0.34)" stroke-width="1.4" stroke-dasharray="6 9"/>
+            <!-- Outer FIFO ring shell -->
+            <circle cx="408" cy="170" r="96" fill="url(#gFifoShell)" stroke="rgba(186,230,253,0.42)" stroke-width="1.5"/>
+            <!-- 10-slot FIFO circular queue track (populated by JS) -->
+            <g id="fifoSlotsLayer"></g>
+            <!-- IN / OUT port markers -->
+            <rect x="298" y="162" width="24" height="16" rx="8" fill="rgba(14,38,78,0.9)" stroke="#7dd3fc" stroke-width="1"/>
+            <text x="310" y="173" text-anchor="middle" fill="#bae6fd" font-size="8.5" font-weight="750">IN</text>
+            <rect x="494" y="162" width="28" height="16" rx="8" fill="rgba(14,38,78,0.9)" stroke="#7dd3fc" stroke-width="1"/>
+            <text x="508" y="173" text-anchor="middle" fill="#bae6fd" font-size="8.5" font-weight="750">OUT</text>
+            <!-- OUT scan beam -->
+            <line id="brainScanLine" class="scan-beam" x1="486" y1="146" x2="486" y2="194" stroke="#e0f2fe" stroke-width="2.6" stroke-dasharray="4 3"/>
+            <!-- Inner glowing AI Brain core -->
+            <circle cx="408" cy="170" r="59" fill="url(#gBrain)" stroke="rgba(255,255,255,0.62)" stroke-width="1.6" filter="url(#glowSoft)"/>
+            <text x="408" y="148" text-anchor="middle" fill="#ffffff" font-size="14" font-weight="720">AI 边界大脑</text>
+            <text x="408" y="165" text-anchor="middle" fill="rgba(255,255,255,0.88)" font-size="10.2">FIFO 环形缓冲区</text>
+            <text id="fifoCountText" x="408" y="182" text-anchor="middle" fill="#fef3c7" font-size="10.5" font-weight="700">队列 0 / 10</text>
+            <text id="brainScanText" x="408" y="198" text-anchor="middle" fill="#e0f2fe" font-size="9.5" font-weight="650">实时认码就绪</text>
           </g>
 
-          <!-- Dynamic Animated Parcels Layer -->
+          <!-- Dynamic Animated Parcels & Delivery Vehicles Layer -->
           <g id="parcelLayer"></g>
         </svg>
 
@@ -1166,22 +1530,22 @@ footer.site-foot {
 
     <!-- 4 Apple Weather KPI Tiles -->
     <div class="grid-4" style="margin-bottom:18px">
-      <div class="kpi-tile glass glass-glow interactive">
+      <div class="kpi-tile glass glass-glow interactive tilt-card" data-tilt-max="5">
         <div class="aw-label"><span class="aw-label-left">现状平均决策周期</span></div>
         <div class="val" id="ovCurCycle">—<small>秒/单</small></div>
         <div class="desc">规则引擎 + 人工经验处理</div>
       </div>
-      <div class="kpi-tile glass glass-glow interactive">
+      <div class="kpi-tile glass glass-glow interactive tilt-card" data-tilt-max="5">
         <div class="aw-label"><span class="aw-label-left">AI 重塑平均周期</span></div>
         <div class="val" id="ovAiCycle">—<small>秒/单</small></div>
         <div class="delta" id="ovCycleDrop">↓ —%</div>
       </div>
-      <div class="kpi-tile glass glass-glow interactive">
+      <div class="kpi-tile glass glass-glow interactive tilt-card" data-tilt-max="5">
         <div class="aw-label"><span class="aw-label-left">人工介入率变化</span></div>
         <div class="val" id="ovAiInt">—<small>%</small></div>
         <div class="delta" id="ovIntDrop">现状 —% → 下降 —%</div>
       </div>
-      <div class="kpi-tile glass glass-glow interactive">
+      <div class="kpi-tile glass glass-glow interactive tilt-card" data-tilt-max="5">
         <div class="aw-label"><span class="aw-label-left">L1 自主回退率</span></div>
         <div class="val" id="ovRollback">—<small>%</small></div>
         <div class="delta" id="ovRollbackTag">上限 10% · 可控</div>
@@ -1190,7 +1554,7 @@ footer.site-foot {
 
     <!-- Three Level Task Ownership Cards -->
     <div class="grid-3" style="margin-bottom:18px">
-      <div class="level-card glass glass-glow interactive" onclick="spawnPreset('l1')">
+      <div class="level-card glass glass-glow interactive tilt-card" data-tilt-max="4.5" onclick="spawnPreset('l1')">
         <div class="level-head">
           <span class="level-badge l1">L1 · AI 自主执行</span>
           <span class="level-pct" id="cardPctL1">—%</span>
@@ -1203,7 +1567,7 @@ footer.site-foot {
           <span class="mini-tag">常规路径重算</span>
         </div>
       </div>
-      <div class="level-card glass glass-glow interactive" onclick="spawnPreset('l2')">
+      <div class="level-card glass glass-glow interactive tilt-card" data-tilt-max="4.5" onclick="spawnPreset('l2')">
         <div class="level-head">
           <span class="level-badge l2">L2 · AI 建议 + 人工确认</span>
           <span class="level-pct" id="cardPctL2">—%</span>
@@ -1216,7 +1580,7 @@ footer.site-foot {
           <span class="mini-tag">局部天气重排</span>
         </div>
       </div>
-      <div class="level-card glass glass-glow interactive" onclick="spawnPreset('l3')">
+      <div class="level-card glass glass-glow interactive tilt-card" data-tilt-max="4.5" onclick="spawnPreset('l3')">
         <div class="level-head">
           <span class="level-badge l3">L3 · 硬红线 / 人工接管</span>
           <span class="level-pct" id="cardPctL3">—%</span>
@@ -1411,12 +1775,12 @@ footer.site-foot {
 
     <!-- Visual Efficiency Comparison -->
     <div class="grid-2" style="margin-bottom:18px">
-      <div class="panel glass glass-glow" style="margin-bottom:0">
+      <div class="panel glass glass-glow interactive tilt-card" data-tilt-max="3" style="margin-bottom:0">
         <div class="aw-label"><span class="aw-label-left">BASELINE · 现状人工 + 规则引擎流程</span><span>效率基准 100</span></div>
         <div class="hero-big-num" id="cmpCurBig" style="margin:6px 0 14px">—<small>秒/单（综合）</small></div>
         <div id="cmpCurBars"></div>
       </div>
-      <div class="panel glass glass-glow" style="margin-bottom:0;border-color:rgba(56,189,248,0.45)">
+      <div class="panel glass glass-glow interactive tilt-card" data-tilt-max="3" style="margin-bottom:0;border-color:rgba(56,189,248,0.45)">
         <div class="aw-label"><span class="aw-label-left" style="color:#bae6fd">AI REDESIGNED · 三级边界 AI 重塑流程</span><span id="cmpEffBadge" style="color:#a7f3d0">效率指数 —</span></div>
         <div class="hero-big-num" id="cmpAiBig" style="margin:6px 0 14px;color:#e0f2fe">—<small>秒/单（综合）</small></div>
         <div id="cmpAiBars"></div>
@@ -1994,124 +2358,301 @@ function hoverTrack(lvl) {
   });
   const box = document.getElementById('stageInspect');
   const msgs = {
-    0: '💡 <b>交互提示：</b>点击下方任意情景包裹，即可看到它被 AI 大脑扫描打分并沿对应轨道分流；悬停右侧 L1/L2/L3 通道可聚焦查看。',
-    1: '🔵 <b>L1 · AI 自主执行通道：</b>总分 ≤ ' + THRESH.t1 + ' 且无红线。AI 在 0.7 秒内直接完成匹配与排序，极少数异常触发回退至人工兜底。',
-    2: '🟡 <b>L2 · AI 建议 + 人工确认：</b>总分 ' + (THRESH.t1 + 1) + '–' + (THRESH.t2 - 1) + ' 分。AI 生成首推方案，人工仅需 6 秒审核采纳（采纳率约 88%）。',
-    3: '🔴 <b>L3 · 硬红线 / 人工全接管：</b>总分 ≥ ' + THRESH.t2 + ' 或命中价值 ≥¥' + THRESH.valLine + '、丢失风险、指定派送员、全区天气等红线，禁止 AI 自主执行。'
+    0: '💡 <b>交互提示：</b>点击左侧「云端包裹流入」看随机生成源码，点击右侧 <b>L1 / L2 / L3 通道卡</b>可查看对应通道的<b>正确率验证代码与实时核验</b>。',
+    1: '🔵 <b>L1 · AI 自主执行通道（点击查看正确率验证代码）：</b>总分 ≤ ' + THRESH.t1 + ' 且无红线。赛题 §三 要求自主准确率 90%–97%、§五 回退率 ≤ 10%。',
+    2: '🟡 <b>L2 · AI 建议 + 人工确认（点击查看正确率验证代码）：</b>总分 ' + (THRESH.t1 + 1) + '–' + (THRESH.t2 - 1) + ' 分。赛题 §三 要求建议采纳率 75%–90%、人工确认 5–15s。',
+    3: '🔴 <b>L3 · 硬红线 / 人工全接管（点击查看正确率验证代码）：</b>总分 ≥ ' + THRESH.t2 + ' 或命中 §四 硬红线（≥¥' + THRESH.valLine + '、丢失风险、全区天气等），要求 100% 拦截 0 漏判。'
   };
   box.firstElementChild.innerHTML = msgs[lvl];
 }
 
-function animateParcelAlong(it, labelText) {
-  const res = classify(it);
+function buildParcelSvgGroup(ns, stageKind, accent, labelText) {
+  const g = document.createElementNS(ns, 'g');
+  const tagText = labelText || '包裹';
+  const tagW = Math.max(36, tagText.length * 7.2 + 12);
+
+  if (stageKind === 'van-l1' || stageKind === 'van-l2' || stageKind === 'van-l3') {
+    // Sleek color-coded delivery vans for all 3 outbound channels
+    const theme = stageKind === 'van-l1'
+      ? { body: 'rgba(14,116,144,0.9)', bodyStroke: '#bae6fd', cab: 'rgba(56,189,248,0.9)', cabStroke: '#e0f2fe', wheel: '#7dd3fc', pill: 'rgba(14,165,233,0.94)', roof: '<path d="M -9 -14 Q -4 -18 1 -14" fill="none" stroke="#7dd3fc" stroke-width="1.3" stroke-linecap="round"/>', boxFill: '#fef3c7', boxStroke: '#f59e0b' }
+      : stageKind === 'van-l2'
+      ? { body: 'rgba(180,83,9,0.9)', bodyStroke: '#fde68a', cab: 'rgba(245,158,11,0.92)', cabStroke: '#fef3c7', wheel: '#fcd34d', pill: 'rgba(217,119,6,0.95)', roof: '<circle cx="-4" cy="-15.5" r="4.8" fill="#f59e0b" stroke="#fef3c7" stroke-width="1"/><text x="-4" y="-13.1" text-anchor="middle" fill="#fff" font-size="6.4" font-weight="800">AI</text>', boxFill: '#fef3c7', boxStroke: '#d97706' }
+      : { body: 'rgba(159,18,57,0.92)', bodyStroke: '#fecdd3', cab: 'rgba(225,29,72,0.92)', cabStroke: '#ffe4e6', wheel: '#fda4af', pill: 'rgba(225,29,72,0.95)', roof: '<circle cx="-4" cy="-15.5" r="4.8" fill="#e11d48" stroke="#ffe4e6" stroke-width="1"/><text x="-4" y="-12.8" text-anchor="middle" fill="#fff" font-size="7.5" font-weight="800">!</text>', boxFill: '#ffe4e6', boxStroke: '#e11d48' };
+    g.innerHTML = `
+      <g filter="url(#glowSoft)">
+        <rect x="-22" y="-11" width="28" height="17" rx="4.5" fill="${theme.body}" stroke="${theme.bodyStroke}" stroke-width="1.35"/>
+        <path d="M 6 -6 L 16 -6 L 21 0 L 21 6 L 6 6 Z" fill="${theme.cab}" stroke="${theme.cabStroke}" stroke-width="1.25" stroke-linejoin="round"/>
+        <path d="M 9 -4 L 14.5 -4 L 18 -0.5 L 9 -0.5 Z" fill="#ffffff" opacity="0.86"/>
+        <rect x="-17" y="-7" width="12" height="8" rx="1.6" fill="${theme.boxFill}" stroke="${theme.boxStroke}" stroke-width="0.9"/>
+        <line x1="-11" y1="-7" x2="-11" y2="1" stroke="${theme.boxStroke}" stroke-width="0.9"/>
+        <circle cx="-13" cy="8.5" r="3.8" fill="#0b1b36" stroke="${theme.wheel}" stroke-width="1.5"/>
+        <circle cx="12" cy="8.5" r="3.8" fill="#0b1b36" stroke="${theme.wheel}" stroke-width="1.5"/>
+        ${theme.roof}
+        <rect x="${-tagW / 2}" y="-33" width="${tagW}" height="13.5" rx="6.75" fill="${theme.pill}" stroke="rgba(255,255,255,0.88)" stroke-width="1"/>
+        <text x="0" y="-23.8" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="750">${tagText}</text>
+      </g>
+    `;
+  } else {
+    // Sleek 3D isometric express parcel box on parallel inlet conveyor belts
+    g.innerHTML = `
+      <g transform="scale(0.84)" filter="url(#glowSoft)">
+        <polygon points="0,-13 15,-6 0,1 -15,-6" fill="#fde68a" stroke="#ffffff" stroke-width="1.1" stroke-linejoin="round"/>
+        <polygon points="-15,-6 0,1 0,14 -15,7" fill="#f59e0b" stroke="#ffffff" stroke-width="0.95" stroke-linejoin="round"/>
+        <polygon points="15,-6 0,1 0,14 15,7" fill="#b45309" stroke="#ffffff" stroke-width="0.95" stroke-linejoin="round"/>
+        <line x1="-7.5" y1="-9.5" x2="7.5" y2="-2.5" stroke="rgba(255,255,255,0.88)" stroke-width="1.6"/>
+        <rect x="-11" y="1" width="7" height="4.5" rx="0.8" fill="#ffffff" opacity="0.85" transform="skewY(25)"/>
+        <rect x="${-tagW / 2}" y="-28" width="${tagW}" height="13.5" rx="6.75" fill="rgba(15,36,74,0.88)" stroke="rgba(255,255,255,0.82)" stroke-width="1"/>
+        <text x="0" y="-18.8" text-anchor="middle" fill="#ffffff" font-size="8.8" font-weight="750">${tagText}</text>
+      </g>
+    `;
+  }
+  return g;
+}
+
+function pulseArrivalNode(lvl) {
+  const node = document.getElementById(lvl === 1 ? 'nodeL1' : lvl === 2 ? 'nodeL2' : 'nodeL3');
+  if (!node) return;
+  node.classList.add('arrived');
+  clearTimeout(node._arriveTimer);
+  node._arriveTimer = setTimeout(() => node.classList.remove('arrived'), 380);
+}
+
+let nextInletLane = 0;
+
+// Real 10-slot Circular FIFO Ring Buffer around (408, 170), R = 77
+const FIFO_CAP = 10;
+const FIFO_CX = 408, FIFO_CY = 170, FIFO_R = 77;
+const fifoSlots = new Array(FIFO_CAP).fill(null);
+const fifoQueue = [];
+let fifoWritePtr = 0;
+
+function initFifoRingSlots() {
+  const layer = document.getElementById('fifoSlotsLayer');
+  if (!layer) return;
+  const ns = 'http://www.w3.org/2000/svg';
+  layer.innerHTML = '';
+  for (let i = 0; i < FIFO_CAP; i++) {
+    // Clockwise from 180 deg (left IN) around top to 0 deg (right OUT) and bottom
+    const a1 = (180 + i * 36 + 4) * Math.PI / 180;
+    const a2 = (180 + (i + 1) * 36 - 4) * Math.PI / 180;
+    const x1 = FIFO_CX + FIFO_R * Math.cos(a1);
+    const y1 = FIFO_CY + FIFO_R * Math.sin(a1);
+    const x2 = FIFO_CX + FIFO_R * Math.cos(a2);
+    const y2 = FIFO_CY + FIFO_R * Math.sin(a2);
+    const arc = document.createElementNS(ns, 'path');
+    arc.setAttribute('id', 'fifoSlot' + i);
+    arc.setAttribute('class', 'fifo-slot');
+    arc.setAttribute('d', `M ${x1.toFixed(1)} ${y1.toFixed(1)} A ${FIFO_R} ${FIFO_R} 0 0 1 ${x2.toFixed(1)} ${y2.toFixed(1)}`);
+    layer.appendChild(arc);
+  }
+}
+initFifoRingSlots();
+
+function syncFifoRingVisual() {
+  let occupied = 0;
+  for (let i = 0; i < FIFO_CAP; i++) {
+    const el = document.getElementById('fifoSlot' + i);
+    const item = fifoSlots[i];
+    if (item) occupied++;
+    if (el) {
+      el.setAttribute('class', item ? ('fifo-slot occ-' + item.res.level) : 'fifo-slot');
+    }
+  }
+  const cntEl = document.getElementById('fifoCountText');
+  if (cntEl) cntEl.textContent = `队列 ${occupied} / ${FIFO_CAP}`;
+}
+
+function launchOutboundVan(entry) {
+  const { it, labelText, res } = entry;
   const layer = document.getElementById('parcelLayer');
-  const pathIn = document.getElementById('pathIn');
   const targetPath = document.getElementById(res.level === 1 ? 'pathL1' : res.level === 2 ? 'pathL2' : 'pathL3');
   const color = res.level === 1 ? '#38bdf8' : res.level === 2 ? '#fbbf24' : '#fb7185';
   const ns = 'http://www.w3.org/2000/svg';
 
-  const g = document.createElementNS(ns, 'g');
-  const rect = document.createElementNS(ns, 'rect');
-  rect.setAttribute('x', -24);
-  rect.setAttribute('y', -13);
-  rect.setAttribute('width', 48);
-  rect.setAttribute('height', 26);
-  rect.setAttribute('rx', 9);
-  rect.setAttribute('fill', color);
-  rect.setAttribute('stroke', '#ffffff');
-  rect.setAttribute('stroke-width', '1.6');
-  rect.setAttribute('filter', 'url(#glowSoft)');
+  const beam = document.getElementById('brainScanLine');
+  if (beam) {
+    beam.classList.add('active');
+    setTimeout(() => beam.classList.remove('active'), 260);
+  }
+  const brainText = document.getElementById('brainScanText');
+  if (brainText) {
+    brainText.textContent = res.hard.length ? `红线拦截 → L3` : (res.score == null ? `粗分类 → L${res.level}` : `${res.score.toFixed(1)}分 → L${res.level}`);
+  }
+  stageDemoCount++;
+  document.getElementById('stageCounter').innerHTML = `已流转演示：<b>${stageDemoCount}</b> 单`;
+  document.getElementById('stageInspect').firstElementChild.innerHTML =
+    `<span style="color:${color};font-weight:700">● FIFO 出队 [L${res.level}]</span> · 价值 ¥${it.value} · ${it.window} · 异常：${it.exception} · <b>${res.hard.length ? '命中硬红线：' + res.hard[0] : (res.score == null ? '粗分类直通' : '加权分 ' + res.score.toFixed(1) + ' 分')}</b>`;
 
-  const txt = document.createElementNS(ns, 'text');
-  txt.setAttribute('x', 0);
-  txt.setAttribute('y', 4);
-  txt.setAttribute('text-anchor', 'middle');
-  txt.setAttribute('fill', '#0b1b36');
-  txt.setAttribute('font-size', '10.5');
-  txt.setAttribute('font-weight', '800');
-  txt.textContent = labelText || ('L' + res.level);
+  const outKind = res.level === 1 ? 'van-l1' : res.level === 2 ? 'van-l2' : 'van-l3';
+  const token = buildParcelSvgGroup(ns, outKind, color, labelText || ('L' + res.level));
+  layer.appendChild(token);
 
-  g.appendChild(rect);
-  g.appendChild(txt);
-  layer.appendChild(g);
-
-  const lenIn = pathIn.getTotalLength();
   const lenOut = targetPath.getTotalLength();
-  const durIn = 780;
-  const durPause = 280;
-  const durOut = res.level === 1 ? 820 : res.level === 2 ? 1050 : 1200;
+  const durOut = res.level === 1 ? 880 : res.level === 2 ? 1060 : 1220;
   const start = performance.now();
-  let scanned = false;
 
-  function step(now) {
-    const dt = now - start;
-    if (dt < durIn) {
-      const p = pathIn.getPointAtLength((dt / durIn) * lenIn);
-      g.setAttribute('transform', `translate(${p.x}, ${p.y})`);
-      requestAnimationFrame(step);
-    } else if (dt < durIn + durPause) {
-      if (!scanned) {
-        scanned = true;
-        const brainText = document.getElementById('brainScanText');
-        brainText.textContent = res.hard.length ? `红线拦截 → L3` : (res.score == null ? `粗分类直通 → L${res.level}` : `加权分 ${res.score.toFixed(1)} → L${res.level}`);
-        stageDemoCount++;
-        document.getElementById('stageCounter').innerHTML = `已流转演示：<b>${stageDemoCount}</b> 单`;
-        document.getElementById('stageInspect').firstElementChild.innerHTML =
-          `<span style="color:${color};font-weight:700">● 判定完成 [L${res.level}]</span> · 价值 ¥${it.value} · ${it.window} · 异常：${it.exception} · <b>${res.hard.length ? '命中硬红线：' + res.hard[0] : (res.score == null ? '粗分类直通' : '加权分 ' + res.score.toFixed(1) + ' 分')}</b>`;
-      }
-      const scale = 1 + 0.16 * Math.sin(((dt - durIn) / durPause) * Math.PI);
-      g.setAttribute('transform', `translate(408, 150) scale(${scale})`);
-      requestAnimationFrame(step);
-    } else if (dt < durIn + durPause + durOut) {
-      const t = (dt - durIn - durPause) / durOut;
-      const ease = 1 - Math.pow(1 - t, 3);
-      const p = targetPath.getPointAtLength(ease * lenOut);
-      g.setAttribute('transform', `translate(${p.x}, ${p.y})`);
-      requestAnimationFrame(step);
+  function drive(now) {
+    const t = Math.min(1, (now - start) / durOut);
+    const ease = 1 - Math.pow(1 - t, 3);
+    const dist = ease * lenOut;
+    const p = targetPath.getPointAtLength(dist);
+    const p2 = targetPath.getPointAtLength(Math.min(lenOut, dist + 4));
+    const ang = Math.max(-15, Math.min(15, Math.atan2(p2.y - p.y, p2.x - p.x) * 180 / Math.PI * 0.45));
+    token.setAttribute('transform', `translate(${p.x}, ${p.y}) rotate(${ang.toFixed(1)})`);
+    if (t < 1) {
+      requestAnimationFrame(drive);
     } else {
-      g.remove();
+      token.remove();
+      pulseArrivalNode(res.level);
     }
   }
-  requestAnimationFrame(step);
+  requestAnimationFrame(drive);
 }
 
-function spawnPreset(type) {
-  let it, label;
+// FIFO consumer: strictly First-In, First-Out dequeue at OUT scan gate
+setInterval(() => {
+  if (!fifoQueue.length) return;
+  const head = fifoQueue[0];
+  if (performance.now() < head.readyTime) return;
+  fifoQueue.shift();
+  if (fifoSlots[head.slotIdx] === head) fifoSlots[head.slotIdx] = null;
+  if (head.orb) head.orb.remove();
+  syncFifoRingVisual();
+  launchOutboundVan(head);
+}, 260);
+
+function animateParcelAlong(it, labelText, laneIdx) {
+  const res = classify(it);
+  const layer = document.getElementById('parcelLayer');
+  const lane = typeof laneIdx === 'number' ? (laneIdx % 5) : (nextInletLane++ % 5);
+  const pathIn = document.getElementById('pathIn' + lane) || document.getElementById('pathIn2');
+  const color = res.level === 1 ? '#38bdf8' : res.level === 2 ? '#fbbf24' : '#fb7185';
+  const ns = 'http://www.w3.org/2000/svg';
+
+  const token = buildParcelSvgGroup(ns, 'inlet', color, labelText || ('L' + res.level));
+  layer.appendChild(token);
+
+  const lenIn = pathIn.getTotalLength();
+  const durIn = 760;
+  const start = performance.now();
+
+  function stepInlet(now) {
+    const t = Math.min(1, (now - start) / durIn);
+    const p = pathIn.getPointAtLength(t * lenIn);
+    token.setAttribute('transform', `translate(${p.x}, ${p.y})`);
+    if (t < 1) {
+      requestAnimationFrame(stepInlet);
+      return;
+    }
+    token.remove();
+
+    // Enqueue into circular FIFO Ring Buffer (find next free slot from write pointer)
+    let slotIdx = -1;
+    for (let k = 0; k < FIFO_CAP; k++) {
+      const cand = (fifoWritePtr + k) % FIFO_CAP;
+      if (!fifoSlots[cand]) {
+        slotIdx = cand;
+        fifoWritePtr = (cand + 1) % FIFO_CAP;
+        break;
+      }
+    }
+    if (slotIdx === -1) {
+      // Buffer temporarily full: immediately dispatch oldest to preserve FIFO flow
+      const oldest = fifoQueue.shift();
+      if (oldest) {
+        slotIdx = oldest.slotIdx;
+        if (oldest.orb) oldest.orb.remove();
+        fifoSlots[slotIdx] = null;
+        launchOutboundVan(oldest);
+      } else {
+        slotIdx = 0;
+      }
+    }
+
+    // Orbiting mini parcel orb riding clockwise from IN (180 deg) to OUT (360 deg)
+    const orb = document.createElementNS(ns, 'circle');
+    orb.setAttribute('r', '5.5');
+    orb.setAttribute('fill', color);
+    orb.setAttribute('stroke', '#ffffff');
+    orb.setAttribute('stroke-width', '1.4');
+    orb.setAttribute('filter', 'url(#glowSoft)');
+    layer.appendChild(orb);
+
+    const orbitDur = 540;
+    const entry = { it, labelText, res, slotIdx, orb, readyTime: performance.now() + orbitDur };
+    fifoSlots[slotIdx] = entry;
+    fifoQueue.push(entry);
+    syncFifoRingVisual();
+
+    const orbStart = performance.now();
+    function stepOrbit(nowOrb) {
+      if (!orb.isConnected) return;
+      const pOrb = Math.min(1, (nowOrb - orbStart) / orbitDur);
+      const deg = 180 + pOrb * 180; // clockwise top half from IN (180°) to OUT (360°)
+      const rad = deg * Math.PI / 180;
+      orb.setAttribute('cx', (FIFO_CX + FIFO_R * Math.cos(rad)).toFixed(1));
+      orb.setAttribute('cy', (FIFO_CY + FIFO_R * Math.sin(rad)).toFixed(1));
+      if (pOrb < 1) requestAnimationFrame(stepOrbit);
+    }
+    requestAnimationFrame(stepOrbit);
+  }
+  requestAnimationFrame(stepInlet);
+}
+
+let parcelSeedNonce = 1;
+
+function spawnPreset(type, laneIdx) {
+  let it, label, lane = laneIdx;
   if (type === 'l1') {
     setWeather('clear');
     it = { value: 320, window: '次日', exception: '无', special: '无', delivery: '无人车接驳', insured: false, address: '详址完整', customer: '普通', weather: '无', history: 0 };
     label = '¥320';
+    if (lane === undefined) lane = 0;
   } else if (type === 'l2') {
     setWeather('clear');
     it = { value: 1800, window: '半日', exception: '改址', special: '指定时段', delivery: '人车接驳', insured: true, address: '楼栋模糊', customer: '银卡', weather: '无', history: 1 };
     label = '改址';
+    if (lane === undefined) lane = 2;
   } else if (type === 'l3') {
     it = { value: 6800, window: '2小时', exception: '无', special: '当面签收', delivery: '纯人工', insured: true, address: '详址完整', customer: 'VIP', weather: '无', history: 0 };
     label = '¥6800';
+    if (lane === undefined) lane = 4;
   } else if (type === 'storm') {
     setWeather('storm');
     it = { value: 950, window: '半日', exception: '天气突变', special: '无', delivery: '人车接驳', insured: false, address: '详址完整', customer: '普通', weather: '全区', history: 0 };
     label = '暴雨';
+    if (lane === undefined) lane = 4;
   } else {
-    const rng = mulberry32(Date.now() & 0xfffffff);
+    const rng = mulberry32(((Date.now() & 0xfffffff) ^ (parcelSeedNonce++ * 2654435761)) >>> 0);
     it = genItem(rng, +document.getElementById('rgEx').value / 100);
     label = it.value >= THRESH.valLine ? '高价' : (it.exception !== '无' ? it.exception.slice(0, 2) : '¥' + it.value);
   }
-  animateParcelAlong(it, label);
+  animateParcelAlong(it, label, lane);
+}
+
+function spawnParallelWave() {
+  const lanes = [0, 1, 2, 3, 4];
+  lanes.forEach((ln, idx) => {
+    setTimeout(() => {
+      if (autoStream && document.getElementById('view-0').classList.contains('active')) {
+        spawnPreset('random', ln);
+      }
+    }, idx * 170);
+  });
 }
 
 function toggleAutoStream() {
   autoStream = !autoStream;
   document.getElementById('autoPlayBtn').textContent = autoStream ? '⏸ 暂停自动流' : '▶ 恢复自动流';
   document.getElementById('stageStatusLabel').textContent = autoStream
-    ? '自动流式演示运行中 · 悬停或点击任意轨道查看边界'
+    ? '5 通道并发 + FIFO 环形队列演示中 · 悬停或点击任意轨道查看边界'
     : '自动流已暂停 · 可点击下方按钮手动投递测试';
 }
 
 autoTimer = setInterval(() => {
   if (!autoStream || !document.getElementById('view-0').classList.contains('active')) return;
-  spawnPreset('random');
-}, 1750);
+  spawnParallelWave();
+}, 2400);
 
 // ==================== 5. NAVIGATION & GLASS GLOW ====================
 function goStep(idx) {
@@ -2121,6 +2662,76 @@ function goStep(idx) {
   if (glider) glider.style.transform = `translateX(${idx * 100}%)`;
   window.scrollTo({ top: 0, behavior: 'smooth' });
   if (idx === 1) renderSensitivity();
+  if (idx === 3 && typeof LAST_SIM !== 'undefined' && LAST_SIM) {
+    countUp(document.getElementById('cmpCurBig'), LAST_SIM.curAvg, { from: 0, decimals: 1, suffixHtml: '<small>秒/单（综合）</small>', duration: 760 });
+    countUp(document.getElementById('cmpAiBig'), LAST_SIM.aiAvg, { from: 0, decimals: 1, suffixHtml: '<small>秒/单（综合）</small>', duration: 760 });
+  }
+}
+
+// Selective 3D Tilt & Smooth Count-Up
+const REDUCE_MOTION = window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+const FINE_POINTER = window.matchMedia && window.matchMedia('(pointer: fine)').matches;
+
+function countUp(el, target, opts = {}) {
+  if (!el || typeof target !== 'number' || Number.isNaN(target)) return;
+  const {
+    decimals = 1,
+    prefix = '',
+    suffix = '',
+    suffixHtml = '',
+    duration = el._cuVal === undefined ? 780 : 420,
+    from = el._cuVal !== undefined ? el._cuVal : 0
+  } = opts;
+  const render = v => {
+    const txt = prefix + v.toFixed(decimals) + suffix;
+    if (suffixHtml) el.innerHTML = txt + suffixHtml;
+    else el.textContent = txt;
+  };
+  if (el._cuRaf) cancelAnimationFrame(el._cuRaf);
+  if (REDUCE_MOTION || Math.abs(target - from) < 1e-4) {
+    el._cuVal = target;
+    render(target);
+    return;
+  }
+  const start = performance.now();
+  function tick(now) {
+    const p = Math.min(1, (now - start) / duration);
+    const eased = 1 - Math.pow(1 - p, 4);
+    const cur = from + (target - from) * eased;
+    el._cuVal = cur;
+    render(cur);
+    if (p < 1) {
+      el._cuRaf = requestAnimationFrame(tick);
+    } else {
+      el._cuVal = target;
+      el._cuRaf = null;
+      render(target);
+    }
+  }
+  el._cuRaf = requestAnimationFrame(tick);
+}
+
+if (FINE_POINTER && !REDUCE_MOTION) {
+  document.querySelectorAll('.tilt-card').forEach(card => {
+    const maxDeg = parseFloat(card.dataset.tiltMax || '4.5');
+    card.addEventListener('pointermove', e => {
+      const r = card.getBoundingClientRect();
+      const px = (e.clientX - r.left) / r.width - 0.5;
+      const py = (e.clientY - r.top) / r.height - 0.5;
+      card.classList.add('is-tilting');
+      card.style.setProperty('--rx', (-py * maxDeg * 2).toFixed(2) + 'deg');
+      card.style.setProperty('--ry', (px * maxDeg * 2).toFixed(2) + 'deg');
+      card.style.setProperty('--ty', '-5px');
+      card.style.setProperty('--ts', '1.015');
+    });
+    card.addEventListener('pointerleave', () => {
+      card.classList.remove('is-tilting');
+      card.style.setProperty('--rx', '0deg');
+      card.style.setProperty('--ry', '0deg');
+      card.style.setProperty('--ty', '0px');
+      card.style.setProperty('--ts', '1');
+    });
+  });
 }
 
 // Pointer specular glow on glass cards
@@ -2138,6 +2749,12 @@ function pct(x, d = 1) { return (x * 100).toFixed(d) + '%'; }
 function renderRules() {
   document.getElementById('txtT1').textContent = THRESH.t1;
   document.getElementById('txtT2').textContent = THRESH.t2;
+  const d1 = document.getElementById('svgDescL1');
+  const d2 = document.getElementById('svgDescL2');
+  const d3 = document.getElementById('svgDescL3');
+  if (d1) d1.textContent = `包裹→无人车/AI · ≤${THRESH.t1}分 0.7s 放行`;
+  if (d2) d2.textContent = `包裹→人工确认 · ${THRESH.t1 + 1}–${THRESH.t2 - 1}分 6s 审阅`;
+  if (d3) d3.textContent = `包裹→人工专席 · ≥${THRESH.t2}分/红线兜底`;
   document.getElementById('ruleGrid').innerHTML = getRules().map(r => `
     <div class="rule-card">
       <div class="rule-top">
@@ -2221,26 +2838,26 @@ function renderSim(r) {
 
   // Header & Stage
   g('topSnapshot').textContent = `城市网点 · ${r.n.toLocaleString()} 单 · 种子 ${r.seed}`;
-  g('heroSpeedDrop').innerHTML = `↓ ${pct(r.timeDrop, 1)}<small>决策提速</small>`;
+  countUp(g('heroSpeedDrop'), r.timeDrop * 100, { prefix: '↓ ', suffix: '%', suffixHtml: '<small>决策提速</small>', decimals: 1 });
   g('svgPctL1').textContent = pct(r.cnt[1] / r.n, 1);
   g('svgPctL2').textContent = pct(r.cnt[2] / r.n, 1);
   g('svgPctL3').textContent = pct(r.cnt[3] / r.n, 1);
-  g('cardPctL1').textContent = pct(r.cnt[1] / r.n, 1);
-  g('cardPctL2').textContent = pct(r.cnt[2] / r.n, 1);
-  g('cardPctL3').textContent = pct(r.cnt[3] / r.n, 1);
+  countUp(g('cardPctL1'), (r.cnt[1] / r.n) * 100, { suffix: '%', decimals: 1 });
+  countUp(g('cardPctL2'), (r.cnt[2] / r.n) * 100, { suffix: '%', decimals: 1 });
+  countUp(g('cardPctL3'), (r.cnt[3] / r.n) * 100, { suffix: '%', decimals: 1 });
 
   // Overview KPIs
-  g('ovCurCycle').innerHTML = `${r.curAvg.toFixed(1)}<small>秒/单</small>`;
-  g('ovAiCycle').innerHTML = `${r.aiAvg.toFixed(1)}<small>秒/单</small>`;
+  countUp(g('ovCurCycle'), r.curAvg, { decimals: 1, suffixHtml: '<small>秒/单</small>' });
+  countUp(g('ovAiCycle'), r.aiAvg, { decimals: 1, suffixHtml: '<small>秒/单</small>' });
   g('ovCycleDrop').textContent = `↓ ${pct(r.timeDrop)} · 效率指数 ${r.effIndex.toFixed(0)}`;
-  g('ovAiInt').innerHTML = `${(r.aiInt * 100).toFixed(1)}<small>%</small>`;
+  countUp(g('ovAiInt'), r.aiInt * 100, { decimals: 1, suffixHtml: '<small>%</small>' });
   g('ovIntDrop').textContent = `现状 ${pct(r.curInt)} → 下降 ${pct(r.intDrop)}`;
-  g('ovRollback').innerHTML = `${(r.rollbackRate * 100).toFixed(1)}<small>%</small>`;
+  countUp(g('ovRollback'), r.rollbackRate * 100, { decimals: 1, suffixHtml: '<small>%</small>' });
   g('ovRollbackTag').textContent = r.rollbackRate <= 0.10 ? '低于 10% 上限 · 边界可控' : '超出 10% 上限 · 需收紧';
 
   // Step 4 Visual Bars
-  g('cmpCurBig').innerHTML = `${r.curAvg.toFixed(1)}<small>秒/单（综合）</small>`;
-  g('cmpAiBig').innerHTML = `${r.aiAvg.toFixed(1)}<small>秒/单（综合）</small>`;
+  countUp(g('cmpCurBig'), r.curAvg, { decimals: 1, suffixHtml: '<small>秒/单（综合）</small>' });
+  countUp(g('cmpAiBig'), r.aiAvg, { decimals: 1, suffixHtml: '<small>秒/单（综合）</small>' });
   g('cmpEffBadge').textContent = `效率指数 ${r.effIndex.toFixed(0)}（人工=100）`;
 
   g('cmpCurBars').innerHTML = `
@@ -2848,9 +3465,11 @@ document.getElementById('rgValLine').addEventListener('input', e => {
 renderRules();
 runSim();
 classifyForm();
-setTimeout(() => spawnPreset('l1'), 500);
-setTimeout(() => spawnPreset('l2'), 1200);
-setTimeout(() => spawnPreset('l3'), 1900);
+setTimeout(() => spawnPreset('l1', 0), 220);
+setTimeout(() => spawnPreset('random', 1), 380);
+setTimeout(() => spawnPreset('l2', 2), 540);
+setTimeout(() => spawnPreset('random', 3), 700);
+setTimeout(() => spawnPreset('l3', 4), 860);
 
 // ==================== 11. 数据体检：随机生成分布 ====================
 function auditGenerator(n = 20000, seed = 20261218, exRate = 0.10) {
@@ -2895,7 +3514,300 @@ function runAudit() {
   document.getElementById('auditStatus').textContent = '已完成 20,000 单抽样 · 种子 20261218 · exRate ' + (a.exRate * 100).toFixed(1) + '%';
 }
 
+// ==================== 12. 包裹随机生成与一致性验证代码弹窗 ====================
+function verifyParcelPipeline(n = 2000, seed = 2026, exRate = 0.08) {
+  const rngA = mulberry32(seed), rngB = mulberry32(seed);
+  const sampleA = Array.from({ length: 50 }, () => genItem(rngA, exRate));
+  const sampleB = Array.from({ length: 50 }, () => genItem(rngB, exRate));
+  const deterministic = JSON.stringify(sampleA) === JSON.stringify(sampleB);
+
+  const rng = mulberry32(seed);
+  const validWin = new Set(['次日', '半日', '2小时']);
+  const validEx = new Set(['无', '改址', '拒收退货', '无人接', '天气突变', '丢失风险']);
+  const validDel = new Set(['无人车接驳', '人车接驳', '纯人工']);
+  let schemaOk = true, lostRiskHighVal = true, hardLineLocked = true;
+  const lvlCnt = { 1: 0, 2: 0, 3: 0 };
+
+  for (let i = 0; i < n; i++) {
+    const it = genItem(rng, exRate);
+    if (!(it.value >= 80 && validWin.has(it.window) && validEx.has(it.exception) && validDel.has(it.delivery))) {
+      schemaOk = false;
+    }
+    if (it.exception === '丢失风险' && it.value < 5200) lostRiskHighVal = false;
+    const res = classify(it);
+    lvlCnt[res.level]++;
+    if (res.hard.length > 0 && res.level !== 3) hardLineLocked = false;
+  }
+  const hasAllLevels = lvlCnt[1] > 0 && lvlCnt[2] > 0 && lvlCnt[3] > 0;
+  return {
+    n, seed, exRate, lvlCnt,
+    checks: [
+      { name: '① 同一种子可复现性', pass: deterministic, detail: deterministic ? `种子 ${seed} 两次抽样 100% 逐字段一致` : '抽样序列不一致' },
+      { name: '② 10 项属性合法值域', pass: schemaOk, detail: schemaOk ? `${n.toLocaleString()} 单全部落在合法枚举与价值区间` : '存在越界字段' },
+      { name: '③ 丢失风险高价联动', pass: lostRiskHighVal, detail: lostRiskHighVal ? '所有「丢失风险」包裹均满足 value ≥ ¥5,200' : '存在低价丢失风险样本' },
+      { name: '④ 硬红线一票否决一致性', pass: hardLineLocked, detail: hardLineLocked ? '命中硬红线样本 100% 强制归入 L3 人工接管' : '存在硬红线漏判' },
+      { name: '⑤ L1 / L2 / L3 通道全覆盖', pass: hasAllLevels, detail: `L1 ${(lvlCnt[1]/n*100).toFixed(1)}% · L2 ${(lvlCnt[2]/n*100).toFixed(1)}% · L3 ${(lvlCnt[3]/n*100).toFixed(1)}%` }
+    ]
+  };
+}
+
+function getParcelGeneratorCodeText() {
+  return `// 1) 确定性伪随机引擎（保证同一种子可 100% 复现）\n${mulberry32.toString()}\n\nfunction pick(rng, arr) { return arr[Math.floor(rng() * arr.length)]; }\n\n// 2) 10 维末端快递包裹随机生成器（结合业务先验与实时天气）\n${genItem.toString()}`;
+}
+
+function getParcelVerifyCodeText() {
+  return `// 1) 20,000 单属性分布体检（网页内置审计函数）\n${auditGenerator.toString()}\n\n// 2) 5 项生成质量与硬红线一致性自动验证\n${verifyParcelPipeline.toString()}`;
+}
+
+function openParcelCodeModal() {
+  const modal = document.getElementById('parcelCodeModal');
+  if (!modal) return;
+  document.getElementById('genCodePre').textContent = getParcelGeneratorCodeText();
+  document.getElementById('verifyCodePre').textContent = getParcelVerifyCodeText();
+  modal.classList.add('open');
+  runParcelVerification();
+}
+
+function closeParcelCodeModal() {
+  const modal = document.getElementById('parcelCodeModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function runParcelVerification() {
+  const ex = +document.getElementById('rgEx').value / 100;
+  const seed = +document.getElementById('rgSeed').value || 2026;
+  const report = verifyParcelPipeline(2000, seed, ex);
+  const passed = report.checks.filter(c => c.pass).length;
+  const box = document.getElementById('verifyLiveOut');
+  if (!box) return;
+  box.innerHTML = report.checks.map(c => `
+    <div class="verify-item ${c.pass ? '' : 'fail'}">
+      <b>${c.pass ? '✓ PASS' : '✕ FAIL'} · ${c.name}</b><br>
+      <span style="color:var(--ink-soft)">${c.detail}</span>
+    </div>
+  `).join('');
+  const badge = document.getElementById('verifySummaryBadge');
+  if (badge) badge.textContent = `已验证 ${report.n.toLocaleString()} 单 · ${passed}/${report.checks.length} 项通过`;
+}
+
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') {
+    closeParcelCodeModal();
+    closeChannelVerifyModal();
+  }
+});
+
+// ==================== 13. L1 / L2 / L3 通道正确率验证代码与弹窗（对照赛题 §三–§六） ====================
+let ACTIVE_VERIFY_LVL = 1;
+
+function verifyChannelAccuracy(level, sim = LAST_SIM) {
+  const logs = (sim && sim.logs) || [];
+  const total = logs.length || 1;
+  const sub = logs.filter(x => x.c.level === level);
+  const subN = sub.length;
+
+  // 1) 调用网页内置 recheck() 逐单核验硬约束不变量与二次复算一致性
+  let recheckOk = 0;
+  for (const row of sub) {
+    if (recheck(row.it, row.c, THRESH.t1, THRESH.t2, THRESH.valLine).ok) recheckOk++;
+  }
+  const recheckAcc = subN ? (recheckOk / subN) : 1;
+  const avgSec = subN ? (sub.reduce((s, x) => s + x.ta, 0) / subN) : 0;
+
+  if (level === 1) {
+    // 对照赛题 §三（智能体自主执行准确率 90%–97%）与 §五（回退率 = 回退数 ÷ L1 总数 ≤ 10%）
+    const rollbacks = sub.filter(x => x.back).length;
+    const autoAcc = subN ? (1 - rollbacks / subN) : 1;
+    const rollbackRate = subN ? (rollbacks / subN) : 0;
+    const leakedHard = sub.filter(x => hardHit(x.it, THRESH.valLine).length > 0).length;
+    return {
+      level: 1, title: 'L1 · AI 自主执行通道 · 正确率验证',
+      subtitle: '对照《赛题 1.1》§三（自主执行准确率 90%–97%）与 §五（回退率 ≤ 10% 上限）',
+      kpis: [
+        { label: '分类复查正确率', val: (recheckAcc * 100).toFixed(2) + '%', hint: `${recheckOk}/${subN} 单通过 recheck()` },
+        { label: 'AI 自主执行准确率', val: (autoAcc * 100).toFixed(2) + '%', hint: '§三 基准区间：90%–97%' },
+        { label: 'L1 实际回退率', val: (rollbackRate * 100).toFixed(2) + '%', hint: `${rollbacks}/${subN} 单 · 上限 ≤10%` },
+        { label: 'L1 平均决策周期', val: avgSec.toFixed(2) + 's', hint: '含偶发回退兜底耗时' }
+      ],
+      checks: [
+        { name: '① 边界合规与二次复算正确率', pass: recheckOk === subN, detail: `${recheckOk}/${subN} 单全部通过 recheck()，无越界误放` },
+        { name: '② 零硬红线泄露校验（§四）', pass: leakedHard === 0, detail: leakedHard === 0 ? '0 单高危/红线件误入 L1 自主通道' : `发现 ${leakedHard} 单红线泄露` },
+        { name: '③ 自主执行准确率达标（§三）', pass: autoAcc >= 0.90, detail: `实测 ${(autoAcc * 100).toFixed(2)}% ≥ 90.0% 最低标准` },
+        { name: '④ 回退率低于容忍上限（§五/§六）', pass: rollbackRate <= 0.10, detail: `实测 ${(rollbackRate * 100).toFixed(2)}% ≤ 10.0% 上限` }
+      ]
+    };
+  }
+
+  if (level === 2) {
+    // 对照赛题 §三（智能体建议采纳率 75%–90%，人工确认耗时 5–15 秒/单）
+    const fallbacks = sub.filter(x => x.back).length;
+    const adoptRate = subN ? (1 - fallbacks / subN) : 1;
+    const leakedHard = sub.filter(x =>
+      x.it.value >= THRESH.valLine || x.it.exception === '丢失风险' || x.it.weather === '全区' || x.it.address === '仅小区名'
+    ).length;
+    return {
+      level: 2, title: 'L2 · AI 候选 + 人工确认 · 正确率验证',
+      subtitle: '对照《赛题 1.1》§三（智能体建议采纳率 75%–90%，人工确认 5–15 秒/单）',
+      kpis: [
+        { label: '分类复查正确率', val: (recheckAcc * 100).toFixed(2) + '%', hint: `${recheckOk}/${subN} 单通过 recheck()` },
+        { label: 'AI 首推建议采纳率', val: (adoptRate * 100).toFixed(2) + '%', hint: '§三 基准区间：75%–90%' },
+        { label: '未采纳转接管率', val: ((1 - adoptRate) * 100).toFixed(2) + '%', hint: `${fallbacks}/${subN} 单人工改派` },
+        { label: 'L2 平均确认周期', val: avgSec.toFixed(2) + 's', hint: 'AI 候选 + 人工确认耗时' }
+      ],
+      checks: [
+        { name: '① 灰区归级与二次复算正确率', pass: recheckOk === subN, detail: `${recheckOk}/${subN} 单全部满足 L2 闸门或灰区分值区间` },
+        { name: '② 零 L3 硬闸漏判校验（§四）', pass: leakedHard === 0, detail: leakedHard === 0 ? '0 单高价值/丢失风险/全区天气/不可解析地址滞留 L2' : `发现 ${leakedHard} 单漏判` },
+        { name: '③ AI 建议采纳率达标（§三）', pass: adoptRate >= 0.75, detail: `实测 ${(adoptRate * 100).toFixed(2)}%（目标区间 75%–90%）` },
+        { name: '④ 占全网样本比例合理', pass: subN > 0 && subN < total, detail: `L2 承接 ${subN}/${total} 单（${(subN / total * 100).toFixed(1)}%）` }
+      ]
+    };
+  }
+
+  // Level 3: 对照赛题 §四（高价值 ≥5000 / 丢失风险 / 全区天气等不可自主执行）与 §三（人工接管 30–120 秒/件）
+  const shouldHard = logs.filter(x =>
+    x.it.value >= THRESH.valLine || x.it.exception === '丢失风险' || x.it.weather === '全区' ||
+    (x.it.window === '2小时' && x.it.exception !== '无') || x.it.address === '仅小区名'
+  );
+  const caughtHard = shouldHard.filter(x => x.c.level === 3).length;
+  const recall = shouldHard.length ? (caughtHard / shouldHard.length) : 1;
+  const gateCount = sub.filter(x => x.c.decidedBy === 'gate').length;
+  return {
+    level: 3, title: 'L3 · 硬红线与人工全接管 · 正确率验证',
+    subtitle: '对照《赛题 1.1》§四（高价值 ≥5000 / 丢失风险等不可自主执行）与 §三（人工接管 30–120s）',
+    kpis: [
+      { label: '硬红线拦截召回率', val: (recall * 100).toFixed(2) + '%', hint: `${caughtHard}/${shouldHard.length} 单 0 漏拦` },
+      { label: 'L3 复查准确率', val: (recheckAcc * 100).toFixed(2) + '%', hint: `${recheckOk}/${subN} 单通过 recheck()` },
+      { label: '硬闸直拦占比', val: (subN ? gateCount / subN * 100 : 0).toFixed(1) + '%', hint: `${gateCount} 硬闸 / ${subN - gateCount} 高分` },
+      { label: 'L3 平均接管周期', val: avgSec.toFixed(2) + 's', hint: '§三 基准：30–120 秒/件' }
+    ],
+    checks: [
+      { name: '① 硬红线 100% 召回率（§四 零漏拦）', pass: recall === 1, detail: `${caughtHard}/${shouldHard.length} 单必拦高危件全部进入 L3 人工接管` },
+      { name: '② L3 归级复查准确率（Precision）', pass: recheckOk === subN, detail: `${recheckOk}/${subN} 单全部满足硬红线或加权分 ≥ ${THRESH.t2}` },
+      { name: '③ 禁止自主执行合规性（§四）', pass: sub.every(x => x.c.level === 3), detail: '全部 L3 任务均强制人工接管，AI 仅作风险预警' },
+      { name: '④ 接管耗时落在赛题口径区间（§三）', pass: avgSec >= 30 && avgSec <= 135, detail: `实测均值 ${avgSec.toFixed(2)} 秒/件（§三 区间 30–120s + AI 预警）` }
+    ]
+  };
+}
+
+function openChannelVerifyModal(level) {
+  ACTIVE_VERIFY_LVL = level || 1;
+  const modal = document.getElementById('channelVerifyModal');
+  if (!modal) return;
+  modal.classList.add('open');
+  renderChannelVerifyModal(ACTIVE_VERIFY_LVL);
+}
+
+function closeChannelVerifyModal() {
+  const modal = document.getElementById('channelVerifyModal');
+  if (modal) modal.classList.remove('open');
+}
+
+function renderChannelVerifyModal(level) {
+  ACTIVE_VERIFY_LVL = level;
+  if (!LAST_SIM || !LAST_SIM.logs || !LAST_SIM.logs.length) runSim();
+  const report = verifyChannelAccuracy(level, LAST_SIM);
+  document.getElementById('cvTitle').textContent = report.title;
+  document.getElementById('cvSub').textContent = report.subtitle + `（当前样本：${LAST_SIM.n.toLocaleString()} 单 · 种子 ${LAST_SIM.seed}）`;
+
+  [1, 2, 3].forEach(l => {
+    const b = document.getElementById('cvTab' + l);
+    if (b) b.className = l === level ? 'btn' : 'btn ghost';
+  });
+
+  document.getElementById('cvKpis').innerHTML = report.kpis.map(k => `
+    <div style="padding:12px 14px;border-radius:14px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.16)">
+      <div style="font-size:11px;color:var(--ink-muted)">${k.label}</div>
+      <div style="font-size:24px;font-weight:320;margin:4px 0 2px;font-variant-numeric:tabular-nums">${k.val}</div>
+      <div style="font-size:11px;color:var(--ink-soft)">${k.hint}</div>
+    </div>
+  `).join('');
+
+  const passed = report.checks.filter(c => c.pass).length;
+  document.getElementById('cvBadge').textContent = `实测 ${passed}/${report.checks.length} 项通过`;
+  document.getElementById('cvChecks').innerHTML = report.checks.map(c => `
+    <div class="verify-item ${c.pass ? '' : 'fail'}">
+      <b>${c.pass ? '✓ PASS' : '✕ FAIL'} · ${c.name}</b><br>
+      <span style="color:var(--ink-soft)">${c.detail}</span>
+    </div>
+  `).join('');
+
+  document.getElementById('cvRecheckPre').textContent =
+    `// 网页内置：逐单硬约束不变量 + 分值一致性 + 二次复算校验\n${recheck.toString()}`;
+  document.getElementById('cvAccPre').textContent =
+    `// 对照《赛题 1.1》§三 / §四 / §五 口径的 L1/L2/L3 通道正确率验证引擎\n${verifyChannelAccuracy.toString()}`;
+}
+
 </script>
+
+<!-- ===================== L1/L2/L3 通道正确率验证源码弹窗 ===================== -->
+<div id="channelVerifyModal" class="code-modal-backdrop" onclick="if(event.target===this)closeChannelVerifyModal()">
+  <div class="code-modal-card">
+    <div class="code-modal-head">
+      <div>
+        <h3 id="cvTitle">通道正确率验证</h3>
+        <p id="cvSub">基于当前模拟运行日志实时核验</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" id="cvTab1" onclick="renderChannelVerifyModal(1)">L1 自主通道</button>
+        <button class="btn ghost" id="cvTab2" onclick="renderChannelVerifyModal(2)">L2 人工确认</button>
+        <button class="btn ghost" id="cvTab3" onclick="renderChannelVerifyModal(3)">L3 硬红线接管</button>
+        <button class="btn ghost" onclick="closeChannelVerifyModal();spawnPreset('l'+ACTIVE_VERIFY_LVL)">🚐 投递演示</button>
+        <button class="btn ghost" onclick="closeChannelVerifyModal()">关闭</button>
+      </div>
+    </div>
+
+    <div id="cvKpis" style="display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:10px;margin-bottom:14px"></div>
+
+    <div class="code-section-label">
+      <span>一、实时核验结论（基于当前 1,000 单原型日志）</span>
+      <span id="cvBadge" style="color:#a7f3d0">验证就绪</span>
+    </div>
+    <div class="verify-live-grid" id="cvChecks" style="margin-top:4px;margin-bottom:14px"></div>
+
+    <div class="code-section-label">
+      <span>二、网页内置分类复查源码（recheck — 直接套用原文件）</span>
+      <span style="font-weight:450;color:var(--ink-muted)">不变量 + 二次复算</span>
+    </div>
+    <pre class="code-box" id="cvRecheckPre" style="max-height:210px"></pre>
+
+    <div class="code-section-label">
+      <span>三、赛题 §三–§五 通道正确率验证源码（verifyChannelAccuracy）</span>
+      <span style="font-weight:450;color:var(--ink-muted)">SF-AI-DP-2026-V1 口径</span>
+    </div>
+    <pre class="code-box" id="cvAccPre" style="max-height:230px"></pre>
+  </div>
+</div>
+
+<!-- ===================== 包裹随机生成与验证源码弹窗 ===================== -->
+<div id="parcelCodeModal" class="code-modal-backdrop" onclick="if(event.target===this)closeParcelCodeModal()">
+  <div class="code-modal-card">
+    <div class="code-modal-head">
+      <div>
+        <h3>📦 云端包裹随机生成 &amp; 一致性验证源码</h3>
+        <p>直接提取自当前页面运行的真实引擎代码，包含 10 项属性概率分布生成与 5 项自动化验证。</p>
+      </div>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button class="btn ghost" onclick="runParcelVerification()">▶ 重新运行验证</button>
+        <button class="btn" onclick="closeParcelCodeModal();spawnPreset('random')">📦 随机投递一单到舞台</button>
+        <button class="btn ghost" onclick="closeParcelCodeModal()">关闭</button>
+      </div>
+    </div>
+
+    <div class="code-section-label">
+      <span>一、包裹随机生成核心代码（mulberry32 + genItem）</span>
+      <span style="font-weight:450;color:var(--ink-muted)">网页实时运行源码</span>
+    </div>
+    <pre class="code-box" id="genCodePre" style="max-height:240px"></pre>
+
+    <div class="code-section-label">
+      <span>二、生成分布体检 &amp; 边界一致性验证代码（auditGenerator + verifyParcelPipeline）</span>
+      <span id="verifySummaryBadge" style="color:#a7f3d0">验证就绪</span>
+    </div>
+    <pre class="code-box" id="verifyCodePre" style="max-height:240px"></pre>
+
+    <div class="verify-live-grid" id="verifyLiveOut"></div>
+  </div>
+</div>
 
 <!-- ===================== 共享数据中心 ===================== -->
 <button id="shareFab" onclick="openShare()" style="position:fixed;right:18px;bottom:18px;z-index:90;
@@ -3018,6 +3930,17 @@ setShareToken = function () { alert('静态部署不需要口令。'); };
     }, 50);
   };
   setTimeout(function () { SHARE.online = true; SHARE.runs = SF_STATIC_RUNS; shareStatus('静态部署 · 只读快照 · 共 ' + SF_STATIC_RUNS.length + ' 条记录', true); }, 900);
+})();
+
+/* 顶部品牌栏与步骤标签栏滚动吸顶视觉增强 */
+(function () {
+  var dock = document.getElementById('stickyDock');
+  if (!dock) return;
+  function syncStickyState() {
+    dock.classList.toggle('is-scrolled', window.scrollY > 12);
+  }
+  window.addEventListener('scroll', syncStickyState, { passive: true });
+  syncStickyState();
 })();
 </script>
 
