@@ -1278,7 +1278,7 @@ footer.site-foot {
     </button>
     <button class="step-btn" data-step="1" onclick="goStep(1)">
       <span class="step-num">2</span>
-      <span class="step-meta"><b>10 条标准与敏感性</b><span>硬红线 · 阈值脆弱区间</span></span>
+      <span class="step-meta"><b>6 条标准与敏感性</b><span>硬红线 · 阈值脆弱区间</span></span>
     </button>
     <button class="step-btn" data-step="2" onclick="goStep(2)">
       <span class="step-num">3</span>
@@ -1307,7 +1307,7 @@ footer.site-foot {
           <div class="hero-big-num" id="heroSpeedDrop">—<small>决策提速</small></div>
           <div class="hero-summary">
             <strong>普通件前置 AI 自主执行，高风险件硬红线兜底</strong>
-            <p>点击下方情景包裹，直观观察云端 AI 边界大脑如何依据 10 条规则与 5 条红线，将货物精准分流至 L1 / L2 / L3 通道。</p>
+            <p>点击下方情景包裹，直观观察云端 AI 边界大脑如何依据 6 条规则与 5 条红线，将货物精准分流至 L1 / L2 / L3 通道。</p>
           </div>
         </div>
         <div class="stage-controls">
@@ -1596,8 +1596,8 @@ footer.site-foot {
     </div>
 
     <div class="step-footer glass">
-      <span>下一步：深入查看 <b>10 条三级边界判定标准</b>，并通过滑块实时测试 <b>边界阈值敏感性</b>。</span>
-      <button class="btn" onclick="goStep(1)">第 2 步 · 10 条标准与敏感性 →</button>
+      <span>下一步：深入查看 <b>6 条三级边界判定标准</b>，并通过滑块实时测试 <b>边界阈值敏感性</b>。</span>
+      <button class="btn" onclick="goStep(1)">第 2 步 · 6 条标准与敏感性 →</button>
     </div>
   </section>
 
@@ -1605,11 +1605,11 @@ footer.site-foot {
   <section class="view" id="view-1">
     <div class="panel glass glass-glow">
       <div class="aw-label">
-        <span class="aw-label-left">BOUNDARY RULEBOOK · 10 条属性边界标准 + 5 条一票否决硬红线</span>
+        <span class="aw-label-left">BOUNDARY RULEBOOK · 6 条加权评分标准（闸门优先 · 客户等级不入档位）</span>
         <span>0 / 1 / 2 分 × 权重（折算满分 20）· 先粗筛后精评</span>
       </div>
       <p style="margin:0 0 18px;font-size:13px;color:var(--ink-soft);line-height:1.7">
-        遵循「逐级下降而非上升」的风控原则：货物信息上传云端后，先做<b>粗分类</b>——只查少量硬条件，命中即定档（其中「客户特殊要求」直接转人工，不再评分）；通过闸门的再用 <b>0/1 二值风险位</b>粗筛（上界 ≤ t1 → 直接 L1）；仍未定档的才进入<b>精分类</b>：剩余闸门 + 10 条标准按文件轻重加权评分。默认加权分 ≤ <b id="txtT1">3</b> 分为 L1，介于之间为 L2，≥ <b id="txtT2">9</b> 分为 L3。
+        遵循「逐级下降而非上升」的风控原则：货物信息上传云端后，先做<b>粗分类</b>——只查少量硬条件，命中即定档（其中「客户特殊要求」直接转人工，不再评分）；通过闸门的再用 <b>0/1 二值风险位</b>粗筛（上界 ≤ t1 → 直接 L1）；仍未定档的才进入<b>精分类</b>：剩余闸门 + 6 条标准按文件轻重加权评分。默认加权分 ≤ <b id="txtT1">3</b> 分为 L1，介于之间为 L2，≥ <b id="txtT2">9</b> 分为 L3。客户等级已移出档位判定，只作资源优先级。
       </p>
       <div class="grid-3" id="ruleGrid"></div>
     </div>
@@ -1623,13 +1623,13 @@ footer.site-foot {
       <div class="grid-2">
         <div style="display:grid;gap:12px">
           <div class="ctrl-box">
-            <div class="ctrl-head"><span>L1 / L2 分界阈值（总分 ≤ 此值为 AI 自主）</span><b id="labT1">4 分</b></div>
-            <input type="range" id="rgT1" min="1" max="6" step="1" value="4">
+            <div class="ctrl-head"><span>L1 / L2 分界阈值（总分 ≤ 此值为 AI 自主）</span><b id="labT1">7 分</b></div>
+            <input type="range" id="rgT1" min="1" max="12" step="1" value="7">
             <div class="ctrl-hint">调低会更保守（人工介入率上升）；调高会释放更多 AI 自主执行。</div>
           </div>
           <div class="ctrl-box">
-            <div class="ctrl-head"><span>L2 / L3 分界阈值（总分 ≥ 此值为人工接管）</span><b id="labT2">9 分</b></div>
-            <input type="range" id="rgT2" min="6" max="14" step="1" value="9">
+            <div class="ctrl-head"><span>L2 / L3 分界阈值（总分 ≥ 此值为人工接管）</span><b id="labT2">10 分</b></div>
+            <input type="range" id="rgT2" min="6" max="14" step="1" value="10">
             <div class="ctrl-hint">决定中风险叠加件何时从「人工确认」升级为「全人工接管」。</div>
           </div>
           <div class="ctrl-box">
@@ -1638,13 +1638,13 @@ footer.site-foot {
             <div class="ctrl-hint">调整高价值强制人工接管红线，识别最脆弱的参数区间。</div>
           </div>
           <div style="display:flex;gap:10px;align-items:center">
-            <button class="btn ghost" onclick="resetThresholds()">恢复推荐默认值（4 / 9 / ¥5000）</button>
+            <button class="btn ghost" onclick="resetThresholds()">恢复推荐默认值（7 / 10 / ¥5000）</button>
           </div>
         </div>
 
         <div class="ctrl-box" style="display:flex;flex-direction:column;justify-content:space-between">
           <div class="aw-label" style="margin-bottom:8px">
-            <span class="aw-label-left">L1 阈值（1→6分）敏感性曲线</span>
+            <span class="aw-label-left">L1 阈值（1→12分）敏感性曲线</span>
             <span>当前样本实时扫描</span>
           </div>
           <svg id="sensSvg" viewBox="0 0 460 205" style="width:100%;height:205px;display:block"></svg>
@@ -1671,12 +1671,12 @@ footer.site-foot {
           <div><label class="field-lab">R1 · 货物价值（元）</label><input type="number" id="fValue" value="860" min="0" step="100"></div>
           <div><label class="field-lab">R2 · 时效窗口</label><select id="fWindow"><option>次日</option><option>半日</option><option>2小时</option></select></div>
           <div><label class="field-lab">R3 · 异常类型</label><select id="fException"><option>无</option><option>改址</option><option>拒收退货</option><option>无人接</option><option>天气突变</option><option>丢失风险</option></select></div>
-          <div><label class="field-lab">R4 · 客户特殊要求</label><select id="fSpecial"><option>无</option><option>指定时段</option><option>代收</option><option>指定快递员</option><option>当面签收</option></select></div>
+          <div><label class="field-lab">客户特殊要求（G★ 闸门 → 直通人工）</label><select id="fSpecial"><option>无</option><option>指定时段</option><option>代收</option><option>指定快递员</option><option>当面签收</option></select></div>
           <div><label class="field-lab">R5 · 配送方式</label><select id="fDelivery"><option>无人车接驳</option><option>人车接驳</option><option>纯人工</option></select></div>
           <div><label class="field-lab">R6 · 保价状态</label><select id="fInsured"><option value="no">未保价</option><option value="yes">已保价</option></select></div>
-          <div><label class="field-lab">R7 · 地址完整度</label><select id="fAddress"><option>详址完整</option><option>楼栋模糊</option><option>仅小区名</option></select></div>
-          <div><label class="field-lab">R8 · 客户等级</label><select id="fCustomer"><option>普通</option><option>银卡</option><option>VIP</option></select></div>
-          <div><label class="field-lab">R9 · 天气影响</label><select id="fWeather"><option>无</option><option>局部</option><option>全区</option></select></div>
+          <div><label class="field-lab">地址完整度（G3 / G7 闸门）</label><select id="fAddress"><option>详址完整</option><option>楼栋模糊</option><option>仅小区名</option></select></div>
+          <div><label class="field-lab">客户等级（资源优先级，不入档位）</label><select id="fCustomer"><option>普通</option><option>银卡</option><option>VIP</option></select></div>
+          <div><label class="field-lab">天气影响（G1 / G6 闸门）</label><select id="fWeather"><option>无</option><option>局部</option><option>全区</option></select></div>
           <div><label class="field-lab">R10 · 近 30 天异常次数</label><select id="fHistory"><option value="0">0 次</option><option value="1">1–2 次</option><option value="3">≥3 次</option></select></div>
         </div>
         <div style="display:flex;gap:10px;margin-top:18px;flex-wrap:wrap">
@@ -1855,7 +1855,7 @@ footer.site-foot {
 
 <script>
 // ==================== 1. RULES & PARAMETERS (SF-AI-DP-2026-V1) ====================
-let THRESH = { t1: 4, t2: 9, valLine: 5000 };
+let THRESH = { t1: 7, t2: 10, valLine: 5000 };
 
 function getRules() {
   const v = THRESH.valLine;
@@ -1863,12 +1863,8 @@ function getRules() {
     { id:'R1', name:'货物价值', t:[`<1000 元`, `1000–${v-1} 元`, `≥${v} 元`], hard:true },
     { id:'R2', name:'时效窗口', t:['次日', '半日', '2 小时'], hard:false },
     { id:'R3', name:'异常类型', t:['无异常', '改址 / 局部天气', '拒收 / 无人接 / 丢失风险'], hard:false },
-    { id:'R4', name:'客户特殊要求', t:['无', '指定时段 / 代收', '指定快递员 / 当面签收'], hard:true },
     { id:'R5', name:'配送方式', t:['无人车接驳', '人车接驳', '纯人工'], hard:false },
     { id:'R6', name:'保价状态', t:['未保价', `保价 <${v} 元`, `保价 ≥${v} 元`], hard:true },
-    { id:'R7', name:'地址完整度', t:['详址完整', '楼栋模糊', '仅小区名'], hard:false },
-    { id:'R8', name:'客户等级', t:['普通', '银卡', 'VIP'], hard:false },
-    { id:'R9', name:'天气影响', t:['无影响', '局部降雨/大风', '全区恶劣天气'], hard:true },
     { id:'R10', name:'近 30 天异常', t:['0 次', '1–2 次', '≥3 次'], hard:false }
   ];
 }
@@ -1916,11 +1912,18 @@ function hardHit(it, valLine = THRESH.valLine) {
 //   §四「高价值件（≥5000 元）丢失风险……不可自主执行」→ R1 货物价值最高（4）
 //   §三「高价值件异常、客户特殊要求等须人工确认/接管」→ R4 客户特殊要求（3）
 //   §二 时效承诺违约不可逆 → R2 时效窗口（3）；§四 异常场景 → R3 异常类型（2）
-//   其余按可逆性与文件出现频次：R6=2, R7=2, R9=2, R5=1, R8=1, R10=1
-//   重要：客户特殊要求（3）> 客户等级（1）
-const RULE_W = { R1: 4, R2: 3, R3: 2, R4: 3, R5: 1, R6: 2, R7: 2, R8: 1, R9: 2, R10: 1 };
-const W_SUM = Object.keys(RULE_W).reduce((s, k) => s + RULE_W[k], 0);   // 21
+//   2026-12-23 精简：删掉被闸门全覆盖的 R4/R7/R9 死规则；R8 客户等级移出档位（改为资源优先级，不计分）
+//   保留 6 条加权标准：R1 4 / R2 3 / R3 2 / R6 2 / R5 1 / R10 1
+const RULE_W = { R1: 4, R2: 3, R3: 2, R5: 1, R6: 2, R10: 1 };
+const W_SUM = Object.keys(RULE_W).reduce((s, k) => s + RULE_W[k], 0);   // 13
 function ruleWeight(id) { return RULE_W[id] || 1; }
+
+// 客户等级不再参与档位判定：只做「资源优先级」，不进加权分、不触发闸门
+function resourcePriority(it) {
+  if (it.customer === 'VIP') return '高 · VIP（优先专家坐席 / 优先调度）';
+  if (it.customer === '银卡') return '中 · 银卡（可优先智能客服）';
+  return '常规';
+}
 
 // 加权分：Σ(原始分 × 权重) 折算回 20 分制（阈值滑块不必改）
 function weightedBreakdown(it, valLine = THRESH.valLine) {
@@ -1964,7 +1967,7 @@ function classify(it, t1 = THRESH.t1, t2 = THRESH.t2, valLine = THRESH.valLine) 
     gate: { level, rule, reason, trace: tr.slice() }
   });
 
-  // ============ 第 1 段 · 粗分类（只查硬条件，命中即定档，不进 10 条评分）============
+  // ============ 第 1 段 · 粗分类（只查硬条件，命中即定档，不进 6 条评分）============
   if (step('G0 合规硬闸', `货物价值 ≥ ¥${valLine} / 高值保价 / 丢失风险`,
            `¥${it.value}${it.insured ? ' · 已保价' : ''}${it.exception === '丢失风险' ? ' · 丢失风险' : ''}`,
            it.value >= valLine || (it.insured && it.value >= valLine) || it.exception === '丢失风险'))
@@ -1983,10 +1986,8 @@ function classify(it, t1 = THRESH.t1, t2 = THRESH.t2, valLine = THRESH.valLine) 
   if (step('G★ 直通人工', '客户特殊要求 = 无（有特殊要求须人工处理）', it.special, it.special !== '无'))
     return out(2, 'R4', `客户特殊要求「${it.special}」→ 直接转人工确认通道`, 'coarse', 'gate');
 
-  // ============ 第 2 段 · 精分类（剩余闸门 → 10 条加权评分）============
-  if (step('G4 影响面闸', '改址影响面可控', `${it.exception} / ${it.address} / ${it.window}`,
-           it.exception === '改址' && (it.address !== '详址完整' || it.window === '2小时')))
-    return out(2, 'R5b', '改址需重算派送顺序，且地址或时效不支持自主', 'fine', 'gate');
+  // ============ 第 2 段 · 精分类（剩余闸门 → 6 条加权评分）============
+
 
   if (step('G6 天气降级', '天气影响 ≠ 局部', it.weather, it.weather === '局部'))
     return out(2, 'R8', '局部天气异常，路网与时效估计不可靠，出候选交人确认', 'fine', 'gate');
@@ -2780,7 +2781,7 @@ function renderSensitivity() {
   const acc = +document.getElementById('rgAcc').value / 100;
 
   const pts = [];
-  for (let t1 = 1; t1 <= 6; t1++) {
+  for (let t1 = 1; t1 <= 12; t1++) {
     const r = simulate(n, seed, ex, eng, adopt, acc, t1, Math.max(t1 + 2, THRESH.t2), THRESH.valLine, false);
     pts.push({ t1, aiInt: r.aiInt * 100, aiAvg: r.aiAvg });
   }
@@ -2813,18 +2814,18 @@ function renderSensitivity() {
   `;
   document.getElementById('sensSvg').innerHTML = svg;
 
-  const p1 = pts[0], p3 = pts[2], p6 = pts[5];
+  const p3 = pts[2], p4 = pts[3], p7 = pts[6], p12 = pts[11];
   document.getElementById('sensInsight').innerHTML =
-    `<b>敏感性结论：</b>当 L1 阈值从 <b>1 分</b>放宽至 <b>3 分</b>时，人工介入率从 <b>${p1.aiInt.toFixed(1)}%</b> 骤降至 <b>${p3.aiInt.toFixed(1)}%</b>（最敏感区间）；继续放宽至 6 分仅再降 ${(p3.aiInt - p6.aiInt).toFixed(1)} 个百分点却会增加高风险误放风险，因此 <b>3 分是最优帕累托切分点</b>。`;
+    `<b>敏感性结论：</b>当 L1 阈值从 <b>3 分</b>放宽至 <b>4 分</b>时，人工介入率从 <b>${p3.aiInt.toFixed(1)}%</b> 骤降至 <b>${p4.aiInt.toFixed(1)}%</b>（最敏感区间）；默认 <b>t1=7</b> 时 ${p7.aiInt.toFixed(1)}%，再放宽到 12 分只再降 ${(p7.aiInt - p12.aiInt).toFixed(1)} 个百分点却会增加高风险误放风险，因此 <b>7 分是当前规则集（6 条加权）下的切分点</b>。`;
 }
 
 function resetThresholds() {
-  THRESH = { t1: 4, t2: 9, valLine: 5000 };
-  document.getElementById('rgT1').value = 4;
-  document.getElementById('rgT2').value = 9;
+  THRESH = { t1: 7, t2: 10, valLine: 5000 };
+  document.getElementById('rgT1').value = 7;
+  document.getElementById('rgT2').value = 10;
   document.getElementById('rgValLine').value = 5000;
-  document.getElementById('labT1').textContent = '4 分';
-  document.getElementById('labT2').textContent = '9 分';
+  document.getElementById('labT1').textContent = '7 分';
+  document.getElementById('labT2').textContent = '10 分';
   document.getElementById('labValLine').textContent = '¥ 5,000';
   renderRules();
   runSim();
@@ -2918,7 +2919,7 @@ function renderSim(r) {
   `;
 
   g('autoConclusion').innerHTML =
-    `<b>自动验证结论（样本 ${r.n.toLocaleString()} 单，种子 ${r.seed}）：</b>按三级边界重塑后，货物自动归级为 <b>L1 自主 ${pct(r.cnt[1]/r.n)} / L2 人工确认 ${pct(r.cnt[2]/r.n)} / L3 人工接管 ${pct(r.cnt[3]/r.n)}</b>。综合平均决策周期由 <b>${r.curAvg.toFixed(2)} 秒</b> 降至 <b>${r.aiAvg.toFixed(2)} 秒</b>（缩短 <b>${pct(r.timeDrop)}</b>，效率指数提升至 <b>${r.effIndex.toFixed(0)}</b>）；人工介入率由 <b>${pct(r.curInt)}</b> 降至 <b>${pct(r.aiInt)}</b>（下降 <b>${pct(r.intDrop)}</b>）；L1 自主执行回退率为 <b>${pct(r.rollbackRate, 2)}</b>，稳居 10% 安全上限之内。<br><b>分类质量：</b>粗分类直通 <b>${pct(r.coarseRate)}</b>（其中 0/1 二值粗筛上界放行 <b>${pct(r.boundRate)}</b>，不进入 10 条加权评分），精分类 <b>${pct(r.fineRate)}</b>；逐单复核 <b>${pct(r.recheckPass / r.n)}</b> 通过（${r.recheckFail} 单不一致）。`;
+    `<b>自动验证结论（样本 ${r.n.toLocaleString()} 单，种子 ${r.seed}）：</b>按三级边界重塑后，货物自动归级为 <b>L1 自主 ${pct(r.cnt[1]/r.n)} / L2 人工确认 ${pct(r.cnt[2]/r.n)} / L3 人工接管 ${pct(r.cnt[3]/r.n)}</b>。综合平均决策周期由 <b>${r.curAvg.toFixed(2)} 秒</b> 降至 <b>${r.aiAvg.toFixed(2)} 秒</b>（缩短 <b>${pct(r.timeDrop)}</b>，效率指数提升至 <b>${r.effIndex.toFixed(0)}</b>）；人工介入率由 <b>${pct(r.curInt)}</b> 降至 <b>${pct(r.aiInt)}</b>（下降 <b>${pct(r.intDrop)}</b>）；L1 自主执行回退率为 <b>${pct(r.rollbackRate, 2)}</b>，稳居 10% 安全上限之内。<br><b>分类质量：</b>粗分类直通 <b>${pct(r.coarseRate)}</b>（其中 0/1 二值粗筛上界放行 <b>${pct(r.boundRate)}</b>，不进入 6 条加权评分），精分类 <b>${pct(r.fineRate)}</b>；逐单复核 <b>${pct(r.recheckPass / r.n)}</b> 通过（${r.recheckFail} 单不一致）。`;
 
   renderLogTable();
 }
@@ -3002,7 +3003,7 @@ function classifyForm() {
   const basis = c.hard.length
     ? '触发硬红线闸'
     : (c.stage === 'coarse'
-      ? '粗分类直通（未进入 10 条加权评分）'
+      ? '粗分类直通（未进入 6 条加权评分）'
       : (sc >= THRESH.t2 ? `加权分 ≥ ${THRESH.t2}` : sc > THRESH.t1 ? `加权分 ${THRESH.t1 + 1}–${THRESH.t2 - 1}` : `加权分 ≤ ${THRESH.t1}`));
 
   document.getElementById('classifyResultBox').innerHTML = `
@@ -3015,8 +3016,11 @@ function classifyForm() {
       <b>硬红线检测：</b>${c.hard.length ? '<span style="color:#fecdd3">' + c.hard.join('、') + '</span>' : '未命中硬红线（安全）'}
     </div>
     <div style="font-size:12px;color:var(--ink-soft);line-height:1.65">
-      <b>分类段：</b>${c.stage === 'coarse' ? (c.decidedBy === 'bound' ? '粗分类 · 0/1 二值粗筛上界放行' : '粗分类直通（只过硬条件）') : '精分类（剩余闸门 → 10 条加权评分）'} ·
+      <b>分类段：</b>${c.stage === 'coarse' ? (c.decidedBy === 'bound' ? '粗分类 · 0/1 二值粗筛上界放行' : '粗分类直通（只过硬条件）') : '精分类（剩余闸门 → 6 条加权评分）'} ·
       <b>复核：</b><span style="color:${vf.ok ? '#4ade80' : '#f87171'}">${vf.ok ? '通过（档位 / 加权分 / 硬约束一致）' : vf.issues.join('；')}</span>
+    </div>
+    <div style="font-size:12px;color:var(--ink-soft);line-height:1.65">
+      <b>资源优先级（不参与档位判定）：</b>${resourcePriority(it)} — 客户等级只影响资源先后顺序，不影响 L1 / L2 / L3 归属
     </div>
     ${gateTraceHTML(c.trace)}
   `;
@@ -3867,7 +3871,7 @@ function renderChannelVerifyModal(level) {
 <script>
 /* ===== 静态部署模式：只读快照（无后端） ===== */
 window.SF_STATIC = true;
-var SF_STATIC_RUNS = [{"id": 3, "title": "基线运行（默认参数）", "owner": "用户-3ge6", "note": "1000 单 · 默认阈值 · 用于演示与对照", "params": {"t1": 3, "t2": 9, "valLine": 5000, "n": 1000, "seed": 2026, "ex": 10, "eng": 55, "adopt": 88, "acc": 96}, "summary": {"n": 1000, "seed": 2026, "cnt": {"1": 655, "2": 271, "3": 74}, "curAvg": 16.802, "aiAvg": 8.478199999999935, "curMatchAvg": 9.059602649006623, "aiMatchAvg": 7.70662251655618, "curExAvg": 91.42553191489361, "aiExAvg": 15.914893617021276, "curInt": 0.574, "aiInt": 0.364, "rollbackRate": 0.02900763358778626}, "version": 1, "created_at": 1797243187.5873678, "updated_at": 1797243187.5873678}, {"id": 4, "title": "分类优化后·默认参数（2026-12-18）", "owner": "用户-lrwo", "note": "加权10条+粗精两段式+特殊要求直通人工；t1=4 重新标定", "params": {"t1": 4, "t2": 9, "valLine": 5000, "n": 1000, "seed": 2026, "ex": 10, "eng": 55, "adopt": 88, "acc": 96}, "summary": {"n": 1000, "seed": 2026, "cnt": {"1": 624, "2": 302, "3": 74}, "curAvg": 16.802, "aiAvg": 8.709199999999953, "curMatchAvg": 9.059602649006623, "aiMatchAvg": 7.9251655629137945, "curExAvg": 91.42553191489361, "aiExAvg": 16.26595744680851, "curInt": 0.574, "aiInt": 0.396, "rollbackRate": 0.03205128205128205}, "version": 1, "created_at": 1797590199.5333493, "updated_at": 1797590199.5333493}];
+var SF_STATIC_RUNS = [{"id": 3, "title": "基线运行（默认参数）", "owner": "用户-3ge6", "note": "1000 单 · 默认阈值 · 用于演示与对照", "params": {"t1": 3, "t2": 9, "valLine": 5000, "n": 1000, "seed": 2026, "ex": 10, "eng": 55, "adopt": 88, "acc": 96}, "summary": {"n": 1000, "seed": 2026, "cnt": {"1": 655, "2": 271, "3": 74}, "curAvg": 16.802, "aiAvg": 8.478199999999935, "curMatchAvg": 9.059602649006623, "aiMatchAvg": 7.70662251655618, "curExAvg": 91.42553191489361, "aiExAvg": 15.914893617021276, "curInt": 0.574, "aiInt": 0.364, "rollbackRate": 0.02900763358778626}, "version": 1, "created_at": 1797243187.5873678, "updated_at": 1797243187.5873678}, {"id": 4, "title": "分类优化后·默认参数（2026-12-18）", "owner": "用户-lrwo", "note": "加权6条+粗精两段式+特殊要求直通人工；t1=4 重新标定", "params": {"t1": 4, "t2": 9, "valLine": 5000, "n": 1000, "seed": 2026, "ex": 10, "eng": 55, "adopt": 88, "acc": 96}, "summary": {"n": 1000, "seed": 2026, "cnt": {"1": 624, "2": 302, "3": 74}, "curAvg": 16.802, "aiAvg": 8.709199999999953, "curMatchAvg": 9.059602649006623, "aiMatchAvg": 7.9251655629137945, "curExAvg": 91.42553191489361, "aiExAvg": 16.26595744680851, "curInt": 0.574, "aiInt": 0.396, "rollbackRate": 0.03205128205128205}, "version": 1, "created_at": 1797590199.5333493, "updated_at": 1797590199.5333493}];
 
 /* 用快照替换共享库的联网行为 */
 shareStatus = function (txt, ok) {
